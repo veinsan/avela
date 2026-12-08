@@ -12,7 +12,7 @@ Core subdomain: **care-episode coordination** (Koordinasi Episode Layanan). It c
 
 | Term | Indonesian | Meaning |
 | --- | --- | --- |
-| Area | Wilayah | One of the two pilot areas, Pekanbaru and Palangka Raya, picked from a list |
+| Area | Wilayah | One of the pilot areas, Pekanbaru, Palangka Raya, and Bandung, picked from a list |
 | Area snapshot | Potret lingkungan | The hourly PM2.5 forecast for an area, with value, unit, valid time, retrieval time, source, and freshness |
 | Smoke advisory | Peringatan asap | The latest snapshot for an area with its category and age |
 | Symptom report | Laporan | A resident's complaint, onset, course, and relevant history. Only the owner and the target facility's staff can read it |
@@ -23,7 +23,7 @@ Core subdomain: **care-episode coordination** (Koordinasi Episode Layanan). It c
 | Examination result | Hasil pemeriksaan | A staff-authored, versioned record of an onsite examination, linked to the resident's account |
 | Area health signal | Sinyal kesehatan wilayah | Counts of reports per area and day with small counts hidden |
 | Facility directory | Direktori fasilitas | Avela's simulated list of facilities with services and opening schedule |
-| Protective product | Produk pelindung | A product from Veriqu's catalogue, with its rating summary, recommended inside guidance |
+| Indoor place | Tempat dalam ruangan | A cafe from Veriqu's directory in the area, listed inside guidance |
 | Waste recap | Rekap sampah terkelola | FlowGanic's managed waste volume per area and waste type |
 | Update marker | Penanda pembaruan | An in-app marker that a report changed state or a result was published |
 | Peer key | Kunci API | An API key issued to one other group, limited by scope |
@@ -36,12 +36,12 @@ Core subdomain: **care-episode coordination** (Koordinasi Episode Layanan). It c
 | Examination Results (Hasil Pemeriksaan) | Supporting | Versioned onsite examination records linked to the right resident account | Core, `results.py` | Built |
 | Area Health Signal (Sinyal Kesehatan Wilayah) | Supporting | Reads reports from Care Coordination and produces only counts per area and day, with small counts hidden | Core, `signal.py` | Built |
 | Environment (Lingkungan) | Supporting | Normalizes Open-Meteo forecasts, optionally with BMKG local weather, into area snapshots; shows FlowGanic's waste recap. Never receives a resident's identity or symptom history | Integration service; snapshots stored in the core, `environment.py` | Snapshot storage and advisory built; integration service planned |
-| Health Guidance (Panduan Kesehatan) | Supporting | Versioned protection content with source and review status; Veriqu product recommendations | Core, `guidance.py`; products through the integration service | Guidance and emergency contacts built; products planned (A-10) |
+| Health Guidance (Panduan Kesehatan) | Supporting | Versioned protection content with source and review status; Veriqu indoor places | Core, `guidance.py`; places through the integration service | Guidance and emergency contacts built; products planned (A-10) |
 | Facility Directory (Direktori Fasilitas) | Supporting | Simulated facilities with services and opening schedule | Core, `facilities.py` | Built |
 | Identity and Access (Identitas dan Akses) | Generic | Authentication, resident and staff roles, staff facility membership, API keys for other groups | Core, `security.py`, `keys.py` | Built |
 | Notifications (Notifikasi) | Generic | Update markers when a report changes state or a result is published | Derived from report and result changes in the app, `UpdatesContext.js` | Built |
-| Product Catalogue (Katalog Produk) | Peer, Veriqu | Products with rating summaries | Veriqu, through `veriqu.py` in the integration service | Adapter built on a labelled fixture (D-35); contract pending (Q-03) |
-| Waste Distribution Coordination (Koordinasi Distribusi Sampah) | Peer, FlowGanic | Managed waste volume per area and waste type | FlowGanic, through an adapter in the integration service | Contract pending (Q-03) |
+| Cafe Directory (Direktori Kafe) | Peer, Veriqu | Cafes in Kota Bandung from OpenStreetMap | Veriqu, through `veriqu.py` in the integration service | Live (D-41) |
+| Waste Distribution Coordination (Koordinasi Distribusi Sampah) | Peer, FlowGanic | Managed waste volume per RW and waste type | FlowGanic, through `flowganic.py` in the integration service | Fixture in their shape until their key is set (D-41) |
 
 Avela's own contexts are modules of one core microservice, except Environment, which runs in the integration service. They are split into separate containers only if deployment forces it.
 
@@ -57,11 +57,11 @@ This is the table in section B of the paper.
 | Care Coordination | Area Health Signal | Customer-supplier | Report counts per area, day, and disposition |
 | Care Coordination, Examination Results | Notifications | Published events | State changes and published results |
 | Open-Meteo and BMKG | Environment | Conformist | PM2.5 forecast and local weather |
-| Product Catalogue (Veriqu) | Health Guidance | Anticorruption layer | Protective products with rating summaries |
+| Cafe Directory (Veriqu) | Health Guidance | Anticorruption layer | Cafes as indoor places |
 | Waste Distribution Coordination (FlowGanic) | Environment | Anticorruption layer | Managed waste volume per area and waste type |
 | Environment, Area Health Signal, Health Guidance | Other groups | Open host service | Smoke advisory, area signal, non-sensitive guidance |
 
-The anticorruption layers translate each peer's model into Avela's terms. FlowGanic's areas (RW or kelurahan) map to Avela's pilot areas through an agreed area code. A peer schema change breaks only its adapter, never the core.
+The anticorruption layers translate each peer's model into Avela's terms. FlowGanic's RW and Veriqu's kecamatan map to Avela's `bandung` area. A peer schema change breaks only its adapter, never the core.
 
 ## Subdomain Decomposition
 
@@ -72,7 +72,7 @@ This is section C of the paper.
 | Care-episode coordination | Core | Symptom reporting with exposure context; review and clarification; staff response publication | Avela, in the core |
 | Onsite examination results | Supporting | Linking the patient to the account; versioned result publication | Avela, in the core |
 | Area health signal | Supporting | Anonymous aggregation of reports per area | Avela, in the core |
-| Environment and health guidance | Supporting | Open-Meteo forecast, BMKG weather when available, FlowGanic waste recap, Veriqu protective products, versioned guidance | Avela, with public providers and peers |
+| Environment and health guidance | Supporting | Open-Meteo forecast, BMKG weather when available, FlowGanic waste recap, Veriqu indoor places, versioned guidance | Avela, with public providers and peers |
 | Facility directory | Supporting | Simulated facility list, since no real facility is a partner (D-11) | Avela, in the core |
 | Identity and access | Generic | Token authentication, server-set roles, separate peer keys | Standard pattern |
 | In-app notifications | Generic | Update markers; no external messaging service | Standard pattern |

@@ -11,7 +11,7 @@ from . import upstream
 log = logging.getLogger("avela.openmeteo")
 
 # Same IDs and coordinates as the core's areas table (DATA_SOURCES, pilot areas).
-AREAS = {"pekanbaru": (0.5071, 101.4478), "palangka-raya": (-2.2096, 113.9213)}
+AREAS = {"pekanbaru": (0.5071, 101.4478), "palangka-raya": (-2.2096, 113.9213), "bandung": (-6.8915, 107.6107)}
 URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 UNIT = "μg/m³"
 

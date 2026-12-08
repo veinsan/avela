@@ -38,9 +38,9 @@ def health():
 
 
 # The app calls these two; the service calls the partners. Both always answer 200 with an envelope (NFR-04).
-@app.get("/guidance/products")
-def guidance_products():
-    return veriqu.products()
+@app.get("/areas/{area_id}/cafes")
+def area_cafes(area_id: str):
+    return veriqu.cafes(area_id)
 
 
 @app.get("/areas/{area_id}/waste")

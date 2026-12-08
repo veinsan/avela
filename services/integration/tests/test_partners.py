@@ -23,54 +23,72 @@ def live(monkeypatch, name, answer):
     monkeypatch.setattr(upstream, "request_json", fake)
 
 
-def test_mock_mode_is_labelled_and_keeps_only_protective_products():
-    out = TestClient(app).get("/guidance/products").json()
+CAFE = {"id": "c1", "name": "Bright Cafe", "address": "Jalan H ITB, Coblong", "area": "Coblong",
+        "opening_hours": "", "wifi": True}
+
+
+def test_mock_cafes_are_labelled_and_keep_only_the_mapped_district():
+    out = TestClient(app).get("/areas/bandung/cafes").json()
     assert out["source"] == "Veriqu" and out["isMock"] is True and out["freshness"] == "fresh"
-    assert [p["category"] for p in out["data"]] == ["masker", "masker", "pembersih-udara"]
-    assert out["data"][0]["ratingSummary"] == {"average": 4.6, "count": 128}
+    assert [c["district"] for c in out["data"]] == ["Coblong", "Coblong"]
+    assert out["data"][1] == {"id": "mock-cafe-2", "name": "Kedai Contoh Siliwangi", "address": None,
+                              "district": "Coblong", "openingHours": None, "wifi": False}
 
 
-def test_live_veriqu_is_translated_and_not_labelled_mock(monkeypatch):
-    live(monkeypatch, "VERIQU", {"items": [{"id": 7, "name": "N95", "category": "masker",
-                                            "rating": {"average": "4.5", "count": "10"}, "url": "https://x"}]})
-    out = veriqu.products()
-    assert out["isMock"] is False and out["data"] == [{"id": "7", "name": "N95", "category": "masker",
-                                                       "ratingSummary": {"average": 4.5, "count": 10},
-                                                       "link": "https://x"}]
+def test_live_veriqu_asks_for_the_district_and_is_not_labelled_mock(monkeypatch):
+    seen = []
+    monkeypatch.setenv("VERIQU_BASE_URL", "https://veriqu.test/api/")
+    monkeypatch.setattr(upstream, "request_json", lambda url, **_: seen.append(url) or {"items": [CAFE]})
+    out = veriqu.cafes("bandung")
+    assert seen == ["https://veriqu.test/api/cafes?perPage=10&sort=name&filter=area%3D%27Coblong%27"]
+    assert out["isMock"] is False and out["data"][0]["name"] == "Bright Cafe" and out["data"][0]["wifi"] is True
+
+
+def test_cafes_outside_bandung_are_unavailable():
+    assert veriqu.cafes("pekanbaru")["freshness"] == "unavailable" and veriqu.cafes("pekanbaru")["covered"] is False
 
 
 @pytest.mark.parametrize("failure", [upstream.UpstreamError("TimeoutError"), upstream.UpstreamError("HTTP 429"),
-                                     {"products": []}, {"items": [{"id": 1, "category": "masker"}]}])
+                                     {"products": []}, {"items": [{"id": 1}]}])
 def test_veriqu_failure_serves_last_good_answer_as_stale_or_unavailable(monkeypatch, failure):  # T-15, T-23
     live(monkeypatch, "VERIQU", failure)
-    assert veriqu.products()["freshness"] == "unavailable" and veriqu.products()["data"] is None
-    live(monkeypatch, "VERIQU", {"items": [{"id": 1, "name": "N95", "category": "masker",
-                                            "rating": {"average": 4, "count": 1}}]})
-    good = veriqu.products()
+    assert veriqu.cafes("bandung")["freshness"] == "unavailable" and veriqu.cafes("bandung")["data"] is None
+    live(monkeypatch, "VERIQU", {"items": [CAFE]})
+    good = veriqu.cafes("bandung")
     live(monkeypatch, "VERIQU", failure)
-    stale = veriqu.products()
+    stale = veriqu.cafes("bandung")
     assert stale["freshness"] == "stale" and stale["data"] == good["data"]
     assert stale["retrievedAt"] == good["retrievedAt"]
 
 
-def test_waste_recap_maps_codes_and_drops_unmapped_ones():  # T-35
-    out = TestClient(app).get("/areas/pekanbaru/waste").json()
+def test_waste_recap_sums_the_mapped_rw_per_type():  # T-35
+    out = TestClient(app).get("/areas/bandung/waste").json()
     assert out["source"] == "FlowGanic" and out["isMock"] is True
-    assert out["data"] == {"areaId": "pekanbaru", "period": "2026-11",
-                           "items": [{"wasteType": "anorganik", "volumeKg": 185.2},
-                                     {"wasteType": "organik", "volumeKg": 730.5}]}
-    assert 999.0 not in [i["volumeKg"] for i in flowganic.waste("palangka-raya")["data"]["items"]]
+    assert out["data"] == {"areaId": "bandung", "period": None,
+                           "items": [{"wasteType": "anorganik", "volumeKg": 27.5},
+                                     {"wasteType": "organik", "volumeKg": 48.0},
+                                     {"wasteType": "residu", "volumeKg": 0.0}]}
 
 
-def test_waste_for_an_area_without_agreed_codes_is_unavailable(monkeypatch):
-    monkeypatch.setenv("FLOWGANIC_AREA_CODES", '{"pekanbaru": ["14.71"]}')
-    assert flowganic.waste("palangka-raya")["freshness"] == "unavailable"
-    live(monkeypatch, "FLOWGANIC", {"items": [{"areaCode": "14.71", "wasteType": "organik",
-                                               "managedVolumeKg": 5, "period": "2026-11"},
-                                              {"areaCode": "99.99", "wasteType": "organik",
-                                               "managedVolumeKg": 50, "period": "2026-11"}]})
-    out = flowganic.waste("pekanbaru")
-    assert out["isMock"] is False and out["data"]["items"] == [{"wasteType": "organik", "volumeKg": 5.0}]
+def test_live_flowganic_asks_once_per_rw_with_the_key(monkeypatch):
+    calls = []
+    monkeypatch.setenv("FLOWGANIC_BASE_URL", "https://flowganic.test/api")
+    monkeypatch.setenv("FLOWGANIC_API_KEY", "k")
+    monkeypatch.setenv("FLOWGANIC_AREA_CODES", '{"bandung": ["rw05-lebak-siliwangi", "rw03-dago"]}')
+
+    def fake(url, headers=None, **_):
+        calls.append((url, headers))
+        return {"per_jenis": {"ORGANIK": {"terkelola_kg": 5}}, "sumber": "agregat_anonim"}
+    monkeypatch.setattr(upstream, "request_json", fake)
+    out = flowganic.waste("bandung")
+    assert [u for u, _ in calls] == ["https://flowganic.test/api/rekap?wilayah_id=rw05-lebak-siliwangi",
+                                     "https://flowganic.test/api/rekap?wilayah_id=rw03-dago"]
+    assert all(h == {"X-API-Key": "k"} for _, h in calls)
+    assert out["isMock"] is False and out["data"]["items"] == [{"wasteType": "organik", "volumeKg": 10.0}]
+
+
+def test_waste_outside_the_mapping_is_unavailable():
+    assert flowganic.waste("pekanbaru")["freshness"] == "unavailable" and flowganic.waste("pekanbaru")["covered"] is False
 
 
 def test_health_reports_push_off_without_a_key():

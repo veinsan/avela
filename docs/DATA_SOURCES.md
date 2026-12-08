@@ -7,13 +7,13 @@
 | Need | Source | Used for | State |
 | --- | --- | --- | --- |
 | Area PM2.5 forecast | Open-Meteo Air Quality, `cams_global` | Smoke advisory, exposure context | Adapter and hourly push built in `services/integration` (A-07); live fetch checked 19 Nov |
-| Protective products | Veriqu's product catalogue | Product recommendations in Panduan | Adapter built on a labelled fixture (D-35); contract pending (Q-03) |
-| Managed waste recap | FlowGanic's waste distribution service | Waste section on Beranda | Adapter built on a labelled fixture (D-35); contract and area codes pending (Q-03) |
+| Indoor places | Veriqu's cafe directory (OpenStreetMap, ODbL) | Panduan, area Bandung | Live call checked 8 Dec (D-41) |
+| Managed waste recap | FlowGanic's `/rekap` (kononkatanya) | Waste section on Beranda, area Bandung | Adapter on a fixture in FlowGanic's shape until their API key is set (D-41) |
 | Facilities | Avela's simulated facility directory (D-24) | Fasilitas tab | Two facilities seeded with area, services, and schedule (A-30) |
 | Guidance | Text written from Kemenkes publications, with sources (D-33) | Panduan, Darurat | Sources read 19 Nov (S-09, S-10) |
 | Local weather | BMKG village forecast | Optional weather panel | Stretch; needs verified area codes |
 
-Not used in the MVP: Open-Meteo Geocoding and device location (the resident picks one of two areas from a list, D-25), OpenAQ station observations (only needed for R-01).
+Not used in the MVP: Open-Meteo Geocoding and device location (the resident picks an area from a list, D-25), OpenAQ station observations (only needed for R-01).
 
 ## Pilot Areas
 
@@ -21,6 +21,7 @@ Not used in the MVP: Open-Meteo Geocoding and device location (the resident pick
 | --- | --- | --- | --- | --- |
 | `pekanbaru` | Pekanbaru, Riau | 0.5071, 101.4478 | 0.5, 101.399994 | 48 of 48 hourly PM2.5 values |
 | `palangka-raya` | Palangka Raya, Kalimantan Tengah | -2.2096, 113.9213 | -2.199997, 113.899994 | 48 of 48 hourly PM2.5 values |
+| `bandung` | Bandung, Jawa Barat (Coblong, D-41) | -6.8915, 107.6107 | Not probed yet | Not probed yet |
 
 ## Open-Meteo Air Quality
 
@@ -53,7 +54,7 @@ The mean uses the forecast values valid in the 24 hours up to now; with fewer th
 
 ## Partner Data
 
-Veriqu's products and FlowGanic's waste recap are shown with the group's name and the retrieval time. A product recommendation is a catalogue entry, not medical advice. FlowGanic reports by RW or kelurahan; the integration service maps those codes to the two pilot areas with the agreed mapping and drops a code it cannot map. No resident data goes to either group.
+Veriqu's cafes and FlowGanic's waste recap are shown with the group's name and the retrieval time. A cafe is a directory entry, not medical advice, and carries the OpenStreetMap attribution. FlowGanic reports per RW; the integration service asks only for the RW mapped to `bandung` and sums them. No resident data goes to either group.
 
 ## Facilities
 

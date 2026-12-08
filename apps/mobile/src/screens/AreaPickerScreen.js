@@ -6,8 +6,9 @@ import { useLoad } from '../hooks/useLoad';
 import { listAreas } from '../services/ApiService';
 import { spacing } from '../theme';
 
-// The two pilot areas are fixed (D-14), so the picker still works when the core cannot be reached.
+// The pilot areas are fixed (D-14, D-41), so the picker still works when the core cannot be reached.
 export const PILOT_AREAS = [
+  { id: 'bandung', name: 'Bandung', province: 'Jawa Barat' },
   { id: 'palangka-raya', name: 'Palangka Raya', province: 'Kalimantan Tengah' },
   { id: 'pekanbaru', name: 'Pekanbaru', province: 'Riau' },
 ];
@@ -25,7 +26,7 @@ export default function AreaPickerScreen({ navigation }) {
   return (
     <Screen>
       <PageHeader title="Pilih wilayah"
-        body="Avela mencakup dua wilayah percontohan. Aplikasi tidak meminta lokasi Anda." />
+        body="Avela mencakup tiga wilayah percontohan. Aplikasi tidak meminta lokasi Anda." />
       {loading ? <LoadingView /> : null}
       <RowList>
         {items.map((item) => (

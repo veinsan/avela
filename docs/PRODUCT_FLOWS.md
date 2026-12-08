@@ -6,7 +6,7 @@
 
 1. The resident opens Beranda and chooses Pekanbaru or Palangka Raya in Pilih Wilayah. The app does not ask for location.
 2. Beranda shows the PM2.5 forecast for the area: value, unit, valid time, source, the label "Prakiraan model", and how old the snapshot is. Below it: the forecast for the next hours, the number of reports from the area in the last 7 days, and FlowGanic's recap of managed waste in the area with its source.
-3. The resident opens Panduan for protection guidance, each item with its source, followed by protective products such as masks from Veriqu's catalogue with their rating summary.
+3. The resident opens Panduan for protection guidance, each item with its source, followed, for Bandung, by cafes from Veriqu's directory as indoor places to wait out smoke.
 4. Darurat is one tap away on every screen and needs no account.
 5. From Beranda the resident can start a report or open Fasilitas.
 
@@ -16,7 +16,7 @@
 | No snapshot | "Data kualitas udara belum tersedia." No value, no category. |
 | Category breakpoints not sourced | The value is shown without a category. |
 | Community count hidden | "Belum cukup data." |
-| Veriqu or FlowGanic unavailable | That section says "Data mitra sedang tidak tersedia."; the rest of the screen works. |
+| Veriqu or FlowGanic unavailable | That section says "Data mitra sedang tidak tersedia."; the rest of the screen works. Outside Bandung it says "Mitra ini baru mencakup wilayah Bandung." |
 
 ## Flow B: Report Symptoms from Home (resident, signed in)
 
@@ -81,7 +81,7 @@ This gives 15 screens (five tabs and ten stack screens) with stack and tab navig
 
 ## Demo Script for the Video
 
-1. Signed out: Beranda for Pekanbaru with the FlowGanic waste recap, switch to Palangka Raya, open Panduan with Veriqu products, then Darurat.
+1. Signed out: Beranda for Bandung with the FlowGanic waste recap, open Panduan with Veriqu cafes, switch to Pekanbaru to show the coverage line, then Darurat.
 2. Sign in as `warga1`; submit a report; show "Terkirim, belum ditinjau" and the exposure context.
 3. Sign in as `petugas1`; claim, ask for information.
 4. As `warga1`, reply. As `petugas1`, respond with onsite assessment.

@@ -133,5 +133,5 @@ export const draftCorrection = (resultId, content) =>
 export const publishResult = (resultId) => post(`/staff/results/${encodeURIComponent(resultId)}/publish`);
 
 // Partners, through the integration service (never throws)
-export const getProtectiveProducts = () => partner('/guidance/products', 'Veriqu');
+export const getCafes = (areaId) => partner(`/areas/${encodeURIComponent(areaId)}/cafes`, 'Veriqu');
 export const getWasteRecap = (areaId) => partner(`/areas/${encodeURIComponent(areaId)}/waste`, 'FlowGanic');

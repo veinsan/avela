@@ -29,7 +29,7 @@ Fewer unnecessary trips and faster care are long-term hypotheses. A classroom de
 
 ## 3. Target Users
 
-- **Residents (primary):** adults in Pekanbaru and Palangka Raya during smoke episodes. In the coursework they are fictional accounts.
+- **Residents (primary):** adults in Pekanbaru, Palangka Raya, and Bandung during smoke episodes. In the coursework they are fictional accounts.
 - **Facility staff (secondary):** reviewers at a facility that accepts Avela reports. In the coursework they are simulated accounts, labelled as such.
 - **Peer groups:** other student teams that consume Avela's public API.
 - **Project owner and team:** decide scope, secure the Veriqu and FlowGanic integrations, build, and present.
@@ -40,7 +40,7 @@ Fewer unnecessary trips and faster care are long-term hypotheses. A classroom de
 | ID | Story | Acceptance criteria |
 | --- | --- | --- |
 | US-01 | As a resident, I want the smoke conditions for my area so that I know what is outside. | I pick Pekanbaru or Palangka Raya from a list; the app does not ask for my location. The screen shows PM2.5 value, unit, valid time, source, the label "Prakiraan model", and the snapshot's age. A snapshot older than 2 hours is marked stale. With no snapshot, the screen says the data is unavailable and shows no value. |
-| US-02 | As a resident, I want protection guidance so that I can prepare before going out. | Each guidance item shows its source and review status. Protective products from Veriqu's catalogue appear with their rating summary and "Veriqu" as the source; when Veriqu is down, the guidance still shows. No item states a disease probability. |
+| US-02 | As a resident, I want protection guidance so that I can prepare before going out. | Each guidance item shows its source and review status. For Bandung, cafes from Veriqu's directory appear as indoor places with "Veriqu" as the source; when Veriqu is down, the guidance still shows. No item states a disease probability. |
 | US-03 | As a resident, I want to report symptoms from home so that staff can review them. | The form validates complaint, onset, course, relevant history, area, and facility. A successful submit returns a report ID and the state "Terkirim, belum ditinjau". Retrying the same submit does not create a second report. |
 | US-05 | As a resident, I want to see whether someone has reviewed my report so that I do not wait on a false assumption. | The report shows its state and a timeline with each author's role and time. Emergency information opens without signing in and without submitting a report. |
 | US-06 | As staff, I want to claim a report, ask for more information, and publish a response from my phone so that the resident knows the next step. | A staff account sees a Queue tab limited to its facility. Each action sends the report's current version; a stale version is rejected. The response records the reviewer and a disposition: self-care, remote follow-up, or onsite assessment. |
@@ -67,7 +67,7 @@ US-04 (optional photo attachment) is a stretch item; see section 7.
 | FR-07 | Show report state and timeline to the resident. | US-05 | Built: API, Laporan, and Detail Laporan |
 | FR-08 | Serve the simulated facility directory with services and opening schedule. | US-07 | Built: API, Fasilitas, and Detail Fasilitas |
 | FR-09 | Publish examination results to the report's owner; store a correction as a new version. | US-08 | Built: API with versions and Hasil Pemeriksaan |
-| FR-10 | Use Veriqu's product catalogue and FlowGanic's waste recap in visible features. | US-02, US-13 | Built on labelled fixtures (D-35); contracts pending (Q-03) |
+| FR-10 | Use Veriqu's cafe directory and FlowGanic's waste recap in visible features (D-41). | US-02, US-13 | Veriqu live; FlowGanic on a labelled fixture until its key is set |
 | FR-11 | Publish an API with documentation, per-group keys, and a test account. | US-09, US-14 | Endpoints and key CLI built; keys issued in A-18 |
 | FR-12 | Handle loading, empty, stale, unavailable, and retry states on every data screen. | All | Built in the app; device check in A-14 |
 | FR-13 | Freeze an exposure context onto each report at submission. | US-10 | Built: API and the exposure panel |
@@ -99,8 +99,8 @@ Read latency and peer-key quotas are set after the first STB measurement (A-04, 
 
 **In scope**
 
-- Two pilot areas with pushed PM2.5 snapshots and a referenced category.
-- Guidance with sources, Veriqu protective products, and an emergency screen that needs no account.
+- Three pilot areas with pushed PM2.5 snapshots and a referenced category.
+- Guidance with sources, Veriqu indoor places for Bandung, and an emergency screen that needs no account.
 - Symptom report with exposure context, timeline, clarification, and cancellation.
 - Staff queue, review, response, and examination result in the same APK.
 - FlowGanic waste recap for the area on Beranda.

@@ -194,26 +194,26 @@ Base URL `https://avela-int.stei.fun`. The app calls these; the service calls th
 
 | Endpoint | Function | Notes |
 | --- | --- | --- |
-| `GET /guidance/products` | Protective products from Veriqu's catalogue, with rating summary | Shown in Panduan; the source is named. Built (A-10) |
-| `GET /areas/{areaId}/waste` | FlowGanic's managed waste volume per waste type, mapped to the pilot area | Shown on Beranda; an area without agreed codes returns `unavailable`. Built (A-10) |
+| `GET /areas/{areaId}/cafes` | Cafes from Veriqu's directory in the kecamatan the area maps to (`bandung` to Coblong), at most 10 | Shown in Panduan with OpenStreetMap attribution (D-41) |
+| `GET /areas/{areaId}/waste` | FlowGanic's managed waste per waste type, summed over the RW the area maps to | Shown on Beranda (D-41) |
 | `GET /health` | Liveness, whether the push job is on, and the last push result | Built (A-07) |
 
-The partner endpoints always answer `200` with `{source, retrievedAt, freshness, isMock, data}`. `freshness` is `fresh`, `stale` (the partner failed and this is the last good answer, with its original `retrievedAt`), or `unavailable` (`data` is null). `isMock` is true while the adapter reads its fixture (D-35). An upstream call is abandoned after 10 seconds.
+The partner endpoints always answer `200` with `{source, retrievedAt, freshness, isMock, data}`. `freshness` is `fresh`, `stale` (the partner failed and this is the last good answer, with its original `retrievedAt`), or `unavailable` (`data` is null). An area the partner does not cover also carries `covered: false`. `isMock` is true while the adapter reads its fixture (D-35). An upstream call is abandoned after 10 seconds.
 
 ```json
 {"source": "FlowGanic", "retrievedAt": "2026-11-20T02:00:00Z", "freshness": "fresh", "isMock": true,
- "data": {"areaId": "pekanbaru", "period": "2026-11", "items": [{"wasteType": "organik", "volumeKg": 730.5}]}}
+ "data": {"areaId": "bandung", "period": null, "items": [{"wasteType": "organik", "volumeKg": 48.0}]}}
 ```
 
-Veriqu `data` is a list of `{id, name, category, ratingSummary: {average, count}, link}`, filtered to the categories `masker` and `pembersih-udara`. The scheduled job pushes one snapshot per area to the core every 60 minutes, with two past days and two forecast days (96 hourly points); it runs only when `AVELA_SNAPSHOT_KEY` is set.
+FlowGanic's `/rekap` has no period, so `period` is null. Veriqu `data` is a list of `{id, name, address, district, openingHours, wifi}`; a missing address or opening hours is null. The scheduled job pushes one snapshot per area to the core every 60 minutes, with two past days and two forecast days (96 hourly points); it runs only when `AVELA_SNAPSHOT_KEY` is set.
 
 ## Peer Integrations
 
-The two groups are fixed by the DDD paper (D-23). Public APIs such as Open-Meteo do not count.
+The two groups are fixed by the DDD paper (D-23); the features follow their APIs (D-41). Public APIs such as Open-Meteo do not count.
 
 | Group | Their context | What Avela takes | Translation in the adapter | Feature in the app |
 | --- | --- | --- | --- | --- |
-| Veriqu | Katalog Produk | Products with rating summaries | Product to protective-product item: name, category, rating summary, link | Product recommendations in Panduan |
-| FlowGanic | Koordinasi Distribusi Sampah | Managed waste volume per RW or kelurahan and waste type | Their area code to Avela's pilot area through the agreed mapping; volumes summed per waste type | Waste section in the environment part of Beranda |
+| Veriqu (`veriqu.stei.fun`) | Direktori Kafe | Cafes in Kota Bandung from OpenStreetMap | Cafe to indoor place: name, address, kecamatan, opening hours, Wi-Fi | Indoor places in Panduan |
+| FlowGanic (`kononkatanya.stei.fun`) | Analitik dan Pelaporan | Aggregate managed waste per RW and waste type | Their RW ids (`rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`) to `bandung`; `terkelola_kg` summed per waste type | Waste section in the environment part of Beranda |
 
-No resident data is sent to either group. Their endpoint paths, limits, and keys go in the contract (Q-03). Until then each adapter reads a fixture shaped like Avela's request (`services/integration/fixtures`), labelled `isMock` (D-35); the request Avela sends is `GET {base}/products?category=masker,pembersih-udara` to Veriqu and `GET {base}/recap?areaCodes=...` to FlowGanic, each with `X-API-Key`. Record each agreement with [the peer-integration skill](skills/integrate-peer-api/SKILL.md). A mock built from a peer's contract is allowed when the peer is late after 23 November; it is labelled as a mock in the app, the README, and the video.
+No resident data is sent to either group. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=10&sort=name&filter=area='Coblong'` (public, no key) and `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35). Record each agreement with [the peer-integration skill](skills/integrate-peer-api/SKILL.md).

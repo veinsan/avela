@@ -87,18 +87,18 @@ run('ApiService against a live core', () => {
   });
 
   (INTEGRATION ? test : test.skip)('partner data arrives through the integration service envelope', async () => {
-    const products = await Api.getProtectiveProducts();
-    expect(products).toMatchObject({ source: 'Veriqu', freshness: 'fresh' });
-    expect(products.data.every((p) => ['masker', 'pembersih-udara'].includes(p.category))).toBe(true);
-    const waste = await Api.getWasteRecap('pekanbaru');
+    const cafes = await Api.getCafes('bandung');
+    expect(cafes).toMatchObject({ source: 'Veriqu', freshness: 'fresh' });
+    expect(cafes.data.every((c) => c.district === 'Coblong')).toBe(true);
+    const waste = await Api.getWasteRecap('bandung');
     expect(waste).toMatchObject({ source: 'FlowGanic', freshness: 'fresh' });
-    expect(waste.data.areaId).toBe('pekanbaru');
+    expect(waste.data.areaId).toBe('bandung');
   });
 
   test('a partner service that cannot be reached gives an unavailable envelope', async () => {
     jest.resetModules();
     jest.doMock('../src/config', () => ({ API_URL: BASE, INTEGRATION_URL: 'http://127.0.0.1:9', REQUEST_TIMEOUT_MS: 3000 }));
     const Offline = require('../src/services/ApiService');
-    await expect(Offline.getWasteRecap('pekanbaru')).resolves.toMatchObject({ freshness: 'unavailable', data: null });
+    await expect(Offline.getWasteRecap('bandung')).resolves.toMatchObject({ freshness: 'unavailable', data: null });
   });
 });

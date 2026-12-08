@@ -16,6 +16,16 @@ test('a partner outage collapses to one line and hides the content', async () =>
   expect(screen.queryByText('Masker')).toBeNull();
 });
 
+test('an area the partner does not cover says so instead of reporting an outage', async () => {
+  await render(
+    <PartnerSection envelope={{ source: 'Veriqu', freshness: 'unavailable', covered: false, data: null }}>
+      <AppText>Kafe</AppText>
+    </PartnerSection>,
+  );
+  expect(screen.getByText('Mitra ini baru mencakup wilayah Bandung.')).toBeTruthy();
+  expect(screen.queryByText('Data mitra sedang tidak tersedia.')).toBeNull();
+});
+
 test('partner data names its source and says when it is a mock or stale', async () => {
   await render(
     <PartnerSection envelope={{ source: 'FlowGanic', freshness: 'stale', isMock: true, data: {},

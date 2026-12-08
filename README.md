@@ -11,14 +11,14 @@ During a smoke episode, residents get an air-quality number without a next step.
 ## Key Features
 
 - Pick Pekanbaru or Palangka Raya from a list (no location permission) and read the hourly PM2.5 forecast with its source, age, an ISPU reference category, and the number of reports from the area in the last 7 days.
-- Protection guidance from Kementerian Kesehatan publications, protective products from Veriqu's catalogue, and an emergency screen (119, 112) that works signed out and offline.
+- Protection guidance from Kementerian Kesehatan publications, cafes from Veriqu's directory as indoor places in Bandung, and an emergency screen (119, 112) that works signed out and offline.
 - Submit a symptom report; a retried submit never creates a duplicate. Each report freezes the area's forecast PM2.5 from symptom onset to submission as its exposure context.
 - Follow a report's state and timeline, answer staff questions, and see an update marker when something changes.
 - Staff, in the same app, claim a report, ask for more information, respond with a disposition, close it, and publish an examination result; a correction becomes a new version.
 - A simulated facility directory with services and opening schedule, and FlowGanic's managed waste recap for the area.
 - A public API for other groups: smoke advisory, an anonymous area health signal that hides counts from 1 to 4, and guidance, each behind its own scoped key.
 
-Veriqu and FlowGanic are the partner groups in the DDD paper ([docs/Makalah_DDD.docx](docs/Makalah_DDD.docx)). Until their contracts are signed, their adapters run on fixtures and the app labels that data "Data contoh (mock)". All accounts, staff, facilities, and cases are fictional. Avela does not diagnose and is not a clinical service. Progress is in [docs/TODO.md](docs/TODO.md).
+Veriqu and FlowGanic (`kononkatanya.stei.fun`) are the partner groups in the DDD paper ([docs/Makalah_DDD.docx](docs/Makalah_DDD.docx)); both cover Kota Bandung, so Avela adds Bandung as an area (D-41). An adapter without its partner URL or key reads a fixture, and the app labels that data "Data contoh (mock)". All accounts, staff, facilities, and cases are fictional. Avela does not diagnose and is not a clinical service. Progress is in [docs/TODO.md](docs/TODO.md).
 
 ## Screenshot or Demo
 
@@ -85,7 +85,7 @@ Each service reads its own `.env`, which is never committed. Templates: [infra/s
 | `AVELA_DB_PATH` | Core | SQLite file; `/data/avela.db` in Docker, `avela.db` locally |
 | `TUNNEL_TOKEN` | STB tunnel | Cloudflare Tunnel token for `avela.stei.fun` |
 | `AVELA_CORE_URL`, `AVELA_SNAPSHOT_KEY`, `PUSH_INTERVAL_MINUTES` | Integration service | Where and how often to push PM2.5 snapshots |
-| `VERIQU_*`, `FLOWGANIC_*` | Integration service | Partner URLs, keys, and FlowGanic area codes; empty means the labelled fixture |
+| `VERIQU_*`, `FLOWGANIC_*` | Integration service | Partner URLs, the FlowGanic key, and an optional area mapping; an empty URL means the labelled fixture |
 | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_INTEGRATION_URL` | App | Service URLs; they hold no secret and default to the HTTPS hosts |
 
 ### Deployment

@@ -67,7 +67,8 @@ CREATE TABLE IF NOT EXISTS areas (
 );
 INSERT OR IGNORE INTO areas (id, name, province, latitude, longitude) VALUES
     ('pekanbaru', 'Pekanbaru', 'Riau', 0.5071, 101.4478),
-    ('palangka-raya', 'Palangka Raya', 'Kalimantan Tengah', -2.2096, 113.9213);
+    ('palangka-raya', 'Palangka Raya', 'Kalimantan Tengah', -2.2096, 113.9213),
+    ('bandung', 'Bandung', 'Jawa Barat', -6.8915, 107.6107);
 CREATE TABLE IF NOT EXISTS area_snapshots (
     id TEXT PRIMARY KEY,
     area_id TEXT NOT NULL REFERENCES areas(id),

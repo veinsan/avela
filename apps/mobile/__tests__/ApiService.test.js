@@ -65,10 +65,10 @@ test('createReport sends the idempotency key it is given', async () => {
 
 test('a partner outage becomes an unavailable envelope instead of an error', async () => {
   fetch.mockReturnValue(Promise.reject(new TypeError('Network request failed')));
-  await expect(Api.getProtectiveProducts()).resolves.toEqual({
+  await expect(Api.getCafes('bandung')).resolves.toEqual({
     source: 'Veriqu', retrievedAt: null, freshness: 'unavailable', isMock: false, data: null,
   });
   fetch.mockReturnValue(reply(200, { source: 'FlowGanic', freshness: 'stale', data: { items: [] } }));
-  await expect(Api.getWasteRecap('pekanbaru')).resolves.toMatchObject({ freshness: 'stale' });
-  expect(fetch.mock.calls[1][0]).toBe('https://avela-int.stei.fun/areas/pekanbaru/waste');
+  await expect(Api.getWasteRecap('bandung')).resolves.toMatchObject({ freshness: 'stale' });
+  expect(fetch.mock.calls[1][0]).toBe('https://avela-int.stei.fun/areas/bandung/waste');
 });
