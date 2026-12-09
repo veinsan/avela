@@ -203,3 +203,19 @@ def test_health_reports_push_off_without_a_key():
 def test_cors_is_off_unless_configured():
     r = TestClient(app).get("/health", headers={"Origin": "http://localhost:8081"})
     assert "access-control-allow-origin" not in r.headers
+
+
+def test_veriqu_key_rides_on_every_call_once_set(monkeypatch):
+    monkeypatch.setenv("VERIQU_BASE_URL", "https://veriqu.test/api")
+    monkeypatch.setenv("VERIQU_API_KEY", "veriqu-test-key")
+    seen = []
+
+    def fake(url, method="GET", headers=None, body=None):
+        seen.append((url.split("?")[0], headers))
+        return {"items": [CAFE]} if "/cafes" in url else {"items": [PRODUCT]} if "/products" in url else {}
+    monkeypatch.setattr(upstream, "request_json", fake)
+    veriqu.cafes("bandung")
+    veriqu.recipes()
+    assert [u for u, _ in seen] == ["https://veriqu.test/api/cafes", "https://veriqu.test/api/products",
+                                    "https://veriqu.test/api/signals/products/p1"]
+    assert all(h == {"X-API-Key": "veriqu-test-key"} for _, h in seen)

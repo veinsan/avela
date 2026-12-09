@@ -20,7 +20,8 @@ What it does
 2. Anticorruption layer for Veriqu (Direktori Kafe, veriqu.stei.fun).
    Asks the public GET /cafes for the kecamatan mapped to the area (bandung
    to Coblong, at most 5, those with opening hours first) and translates each cafe into an indoor
-   place: name, address, kecamatan, opening hours, Wi-Fi. No key.
+   place: name, address, kecamatan, opening hours, Wi-Fi. When VERIQU_API_KEY
+   is set, every call to Veriqu sends it as X-API-Key.
    The same adapter also reads Veriqu's menu (GET /products, category
    non-kopi, best rated first, at most 5) and keeps the drinks that carry a
    recipe, as home recipes for Panduan. With VERIQU_API_KEY it also asks the
