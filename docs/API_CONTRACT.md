@@ -195,17 +195,20 @@ Base URL `https://avela-int.stei.fun`. The app calls these; the service calls th
 | Endpoint | Function | Notes |
 | --- | --- | --- |
 | `GET /areas/{areaId}/cafes` | Cafes from Veriqu's directory in the kecamatan the area maps to (`bandung` to Coblong), at most 5, those with opening hours first | Shown in Panduan with OpenStreetMap attribution (D-41) |
-| `GET /areas/{areaId}/waste` | FlowGanic's managed waste per waste type, summed over the RW the area maps to | Shown on Beranda (D-41) |
+| `GET /areas/{areaId}/waste` | FlowGanic's managed waste per waste type, summed over the RW the area maps to, and the processors that serve those RW (`processors`) | Waste card on Beranda; drop-off list under the "Jangan membakar sampah" card in Panduan (D-41) |
+| `GET /guidance/recipes` | Veriqu's non-coffee drinks that carry a recipe, best rated first, at most 5 | Recipe section in Panduan; no area needed |
 | `GET /health` | Liveness, whether the push job is on, and the last push result | Built (A-07) |
 
 The partner endpoints always answer `200` with `{source, retrievedAt, freshness, isMock, data}`. `freshness` is `fresh`, `stale` (the partner failed and this is the last good answer, with its original `retrievedAt`), or `unavailable` (`data` is null). An area the partner does not cover also carries `covered: false`. `isMock` is true while the adapter reads its fixture (D-35). An upstream call is abandoned after 10 seconds.
 
 ```json
 {"source": "FlowGanic", "retrievedAt": "2026-11-20T02:00:00Z", "freshness": "fresh", "isMock": true,
- "data": {"areaId": "bandung", "period": null, "items": [{"wasteType": "organik", "volumeKg": 48.0}]}}
+ "data": {"areaId": "bandung", "period": null, "items": [{"wasteType": "organik", "volumeKg": 48.0}],
+          "processors": [{"id": "bsf-lebak", "name": "Rumah Maggot BSF Lebak Siliwangi", "wasteTypes": ["organik"],
+                          "capacityKgPerDay": 120}]}}
 ```
 
-FlowGanic's `/rekap` has no period, so `period` is null. Veriqu `data` is a list of `{id, name, address, district, openingHours, wifi}`; a missing address or opening hours is null. The scheduled job pushes one snapshot per area to the core every 60 minutes, with two past days and two forecast days (96 hourly points); it runs only when `AVELA_SNAPSHOT_KEY` is set.
+FlowGanic's `/rekap` has no period, so `period` is null. Veriqu cafe `data` is a list of `{id, name, address, district, openingHours, wifi}`; a missing address or opening hours is null. Recipe `data` is a list of `{id, name, description, ratingSummary: {average, count}, recipe: {servings, ingredients, steps}}`; `average` is null while Veriqu has no review and `count` is null unless `VERIQU_API_KEY` is set and Veriqu has at least 5 reviews. A processor is `{id, name, wasteTypes, capacityKgPerDay}`; only those serving a mapped RW are listed. The scheduled job pushes one snapshot per area to the core every 60 minutes, with two past days and two forecast days (96 hourly points); it runs only when `AVELA_SNAPSHOT_KEY` is set.
 
 ## Peer Integrations
 
@@ -214,6 +217,7 @@ The two groups are fixed by the DDD paper (D-23); the features follow their APIs
 | Group | Their context | What Avela takes | Translation in the adapter | Feature in the app |
 | --- | --- | --- | --- | --- |
 | Veriqu (`veriqu.stei.fun`) | Direktori Kafe | Cafes in Kota Bandung from OpenStreetMap | Cafe to indoor place: name, address, kecamatan, opening hours, Wi-Fi | Indoor places in Panduan |
-| FlowGanic (`kononkatanya.stei.fun`) | Analitik dan Pelaporan | Aggregate managed waste per RW and waste type | Their RW ids (`rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`) to `bandung`; `terkelola_kg` summed per waste type | Waste section in the environment part of Beranda |
+| Veriqu (`veriqu.stei.fun`) | Menu | Non-coffee drinks with a recipe and a rating | Product to recipe: name, description, rating summary, servings, ingredients, steps | Recipe section in Panduan |
+| FlowGanic (`kononkatanya.stei.fun`) | Analitik dan Pelaporan | Aggregate managed waste per RW and waste type | Their RW ids (`rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`) to `bandung`; `terkelola_kg` summed per waste type; `/pengolah` filtered to the processors serving those RW | Waste card in the environment part of Beranda; drop-off list in Panduan |
 
-No resident data is sent to either group. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'` (public, no key) and `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35).
+No resident data is sent to either group. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'` (public, no key) and `GET https://veriqu.stei.fun/api/products?filter=category='non-kopi'&sort=-rating&perPage=20` (public; with `VERIQU_API_KEY` also `GET /signals/products/{id}` for the review count), `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW, and `GET https://kononkatanya.stei.fun/api/pengolah` once, with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35).

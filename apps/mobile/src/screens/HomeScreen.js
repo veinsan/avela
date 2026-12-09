@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronDown, ChevronUp, MapPin, ShieldCheck, TriangleAlert } from 'lucide-react-native';
 
 import EmergencyButton from '../components/EmergencyButton';
+import { PartnersStrip, RecipeShowcase, WasteCard } from '../components/PartnerCards';
 import PartnerSection from '../components/PartnerSection';
 import { ActionTile, AppText, Button, ErrorView, Icon, LoadingView, Panel, Row, RowList, Screen, Section, SimulationLabel,
   StatusPill, SunMark, shadow } from '../components/ui';
@@ -12,7 +13,7 @@ import { useArea } from '../context/AreaContext';
 import { useAuth } from '../context/AuthContext';
 import { useUpdates } from '../context/UpdatesContext';
 import { useLoad } from '../hooks/useLoad';
-import { getAdvisory, getWasteRecap } from '../services/ApiService';
+import { getAdvisory, getCafes, getHomeRecipes, getWasteRecap } from '../services/ApiService';
 import { ageLabel, formatTime, pm25, stateLabel } from '../utils/format';
 import { gutter, rounded, spacing, useTheme } from '../theme';
 
@@ -322,6 +323,8 @@ export default function HomeScreen({ navigation }) {
   const advisory = useLoad(() => (area ? getAdvisory(area.id) : Promise.resolve(null)), [area && area.id],
     { refreshOnFocus: true });
   const waste = useLoad(() => (area ? getWasteRecap(area.id) : Promise.resolve(null)), [area && area.id]);
+  const recipes = useLoad(() => getHomeRecipes(), []);
+  const cafes = useLoad(() => (area ? getCafes(area.id) : Promise.resolve(null)), [area && area.id]);
   const pickArea = () => navigation.navigate('PilihWilayah');
   const heroWidth = Math.min(useWindowDimensions().width, 600) - 2 * gutter;
   const { colors } = useTheme();
@@ -354,13 +357,14 @@ export default function HomeScreen({ navigation }) {
   }
 
   const wasteItems = waste.data && waste.data.data ? waste.data.data.items : [];
-  const wasteMax = Math.max(1, ...wasteItems.map((i) => i.volumeKg || 0));
   return (
     <Screen
       refreshing={advisory.refreshing}
       onRefresh={() => {
         advisory.refresh();
         waste.refresh();
+        recipes.refresh();
+        cafes.refresh();
       }}
     >
       <Header overlap={56}>
@@ -397,29 +401,18 @@ export default function HomeScreen({ navigation }) {
 
       <Section title="Pengelolaan sampah di wilayah ini">
         <PartnerSection envelope={waste.data} loading={waste.loading} isEmpty={!wasteItems.length}>
-          {[...wasteItems].sort((a, b) => b.volumeKg - a.volumeKg).map((item) => {
-            const name = item.wasteType[0].toUpperCase() + item.wasteType.slice(1);
-            const kg = `${item.volumeKg.toLocaleString('id-ID')} kg`;
-            return (
-              <View key={item.wasteType} accessible accessibilityLabel={`${name}: ${kg}`} style={{ gap: 6 }}>
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-                  <AppText style={{ flexShrink: 1 }}>{name}</AppText>
-                  <AppText variant="bodyStrong" style={{ fontVariant: ['tabular-nums'] }}>{kg}</AppText>
-                </View>
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: colors.surface }}>
-                  <View style={{ width: `${(100 * item.volumeKg) / wasteMax}%`, height: 6, borderRadius: 3,
-                    backgroundColor: colors.chartFill }} />
-                </View>
-              </View>
-            );
-          })}
-          {wasteItems.length ? (
-            <AppText variant="caption" color="textMuted">
-              {waste.data.data.period ? `Periode ${waste.data.data.period}` : 'Total yang sudah dikonfirmasi pengolah'}
-            </AppText>
-          ) : null}
+          <WasteCard area={area} envelope={waste.data} onOpenDropoff={() => navigation.navigate('Panduan')} />
         </PartnerSection>
       </Section>
+
+      <Section title="Resep untuk di rumah">
+        <PartnerSection envelope={recipes.data} loading={recipes.loading}
+          isEmpty={!(recipes.data && recipes.data.data && recipes.data.data.length)}>
+          <RecipeShowcase envelope={recipes.data} onOpen={() => navigation.navigate('Panduan')} />
+        </PartnerSection>
+      </Section>
+
+      <PartnersStrip waste={waste} recipes={recipes} cafes={cafes} onOpen={() => navigation.navigate('Panduan')} />
     </Screen>
   );
 }

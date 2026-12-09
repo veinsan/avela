@@ -68,7 +68,9 @@ test('a partner outage becomes an unavailable envelope instead of an error', asy
   await expect(Api.getCafes('bandung')).resolves.toEqual({
     source: 'Veriqu', retrievedAt: null, freshness: 'unavailable', isMock: false, data: null,
   });
+  await expect(Api.getHomeRecipes()).resolves.toMatchObject({ source: 'Veriqu', freshness: 'unavailable' });
+  expect(fetch.mock.calls[1][0]).toBe('https://avela-int.stei.fun/guidance/recipes');
   fetch.mockReturnValue(reply(200, { source: 'FlowGanic', freshness: 'stale', data: { items: [] } }));
   await expect(Api.getWasteRecap('bandung')).resolves.toMatchObject({ freshness: 'stale' });
-  expect(fetch.mock.calls[1][0]).toBe('https://avela-int.stei.fun/areas/bandung/waste');
+  expect(fetch.mock.calls[2][0]).toBe('https://avela-int.stei.fun/areas/bandung/waste');
 });

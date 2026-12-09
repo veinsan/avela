@@ -93,6 +93,10 @@ run('ApiService against a live core', () => {
     const waste = await Api.getWasteRecap('bandung');
     expect(waste).toMatchObject({ source: 'FlowGanic', freshness: 'fresh' });
     expect(waste.data.areaId).toBe('bandung');
+    expect(Array.isArray(waste.data.processors)).toBe(true);
+    const recipes = await Api.getHomeRecipes();
+    expect(recipes).toMatchObject({ source: 'Veriqu', freshness: 'fresh' });
+    expect(recipes.data.every((r) => r.recipe.ingredients.length && r.recipe.steps.length)).toBe(true);
   });
 
   test('a partner service that cannot be reached gives an unavailable envelope', async () => {

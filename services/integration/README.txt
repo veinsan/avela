@@ -21,17 +21,24 @@ What it does
    Asks the public GET /cafes for the kecamatan mapped to the area (bandung
    to Coblong, at most 5, those with opening hours first) and translates each cafe into an indoor
    place: name, address, kecamatan, opening hours, Wi-Fi. No key.
+   The same adapter also reads Veriqu's menu (GET /products, category
+   non-kopi, best rated first, at most 5) and keeps the drinks that carry a
+   recipe, as home recipes for Panduan. With VERIQU_API_KEY it also asks the
+   partner-only GET /signals/products/{id} for the review count.
 
 3. Anticorruption layer for FlowGanic (Koordinasi Distribusi Sampah,
    kononkatanya.stei.fun). Asks GET /rekap once per RW mapped to bandung
    (rw05-lebak-siliwangi, rw07-lebak-gede, rw03-dago) with X-API-Key and sums
-   terkelola_kg per waste type. Other areas answer covered: false.
+   terkelola_kg per waste type. It also asks GET /pengolah once and keeps the
+   processors that serve a mapped RW (name, accepted waste types, capacity),
+   returned as `processors` next to `items`. Other areas answer covered: false.
 
 Endpoints (called by the Avela app)
 -----------------------------------
 GET /health                  liveness, push job on or off, last push result
 GET /areas/{areaId}/cafes    Veriqu cafes for bandung
-GET /areas/{areaId}/waste    FlowGanic waste recap for bandung
+GET /guidance/recipes        Veriqu home recipes (no area)
+GET /areas/{areaId}/waste    FlowGanic waste recap and processors for bandung
 
 The partner endpoints always answer 200 with this envelope:
 

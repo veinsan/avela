@@ -42,7 +42,12 @@ def health():
             "lastPush": STATE["lastPush"]}
 
 
-# The app calls these two; the service calls the partners. Both always answer 200 with an envelope (NFR-04).
+# The app calls these; the service calls the partners. All always answer 200 with an envelope (NFR-04).
+@app.get("/guidance/recipes")
+def guidance_recipes():
+    return veriqu.recipes()
+
+
 @app.get("/areas/{area_id}/cafes")
 def area_cafes(area_id: str):
     return veriqu.cafes(area_id)
