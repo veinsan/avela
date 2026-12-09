@@ -46,33 +46,33 @@ def test_health_signal_hides_small_counts_and_cancelled_reports(client, auth):  
     body = client.get("/api/v1/public/areas/pekanbaru/health-signal?days=3", headers=key).json()
     assert body["daily"][-1] == {"date": today["date"], "reportCount": None, "suppressed": True}
 
-    signal = client.get("/api/v1/areas/pekanbaru/advisory").json()["communitySignal"]
+    signal = client.get("/api/v1/areas/pekanbaru/advisory", headers=auth("warga1")).json()["communitySignal"]
     assert signal == {"days": 7, "reportCount": None, "suppressed": True}
-    other = client.get("/api/v1/areas/palangka-raya/advisory").json()["communitySignal"]
+    other = client.get("/api/v1/areas/palangka-raya/advisory", headers=auth("warga1")).json()["communitySignal"]
     assert other == {"days": 7, "reportCount": 0, "suppressed": False}
 
 
-def push_hours(client, values):
+def push_hours(client, values, auth):
     now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
     points = [{"validAt": iso(now - timedelta(hours=n)), "value": v} for n, v in enumerate(values)]
     body = {"provider": "open-meteo", "retrievedAt": iso(now), "points": points}
     key = create_key(f"integration-{uuid.uuid4().hex[:8]}", ["snapshots:write"])
     assert client.put("/api/v1/internal/areas/pekanbaru/snapshot", json=body,
                       headers={"X-API-Key": key}).status_code == 201
-    return client.get("/api/v1/areas/pekanbaru/advisory").json()["category"]
+    return client.get("/api/v1/areas/pekanbaru/advisory", headers=auth("warga1")).json()["category"]
 
 
-def test_category_uses_the_24_hour_mean_and_ispu_bands(client):
-    assert push_hours(client, [20.0] * 17)["label"] is None  # too few hours for a 24-hour mean
-    category = push_hours(client, [10.0] * 12 + [70.0] * 12)  # mean 40.0
+def test_category_uses_the_24_hour_mean_and_ispu_bands(client, auth):
+    assert push_hours(client, [20.0] * 17, auth)["label"] is None  # too few hours for a 24-hour mean
+    category = push_hours(client, [10.0] * 12 + [70.0] * 12, auth)  # mean 40.0
     assert category["label"] == "Sedang" and category["mean24h"] == 40.0
     assert category["standard"].startswith("ISPU reference")
-    assert push_hours(client, [15.5] * 24)["label"] == "Baik"  # a band includes its upper bound
-    assert push_hours(client, [300.0] * 24)["label"] == "Berbahaya"
+    assert push_hours(client, [15.5] * 24, auth)["label"] == "Baik"  # a band includes its upper bound
+    assert push_hours(client, [300.0] * 24, auth)["label"] == "Berbahaya"
 
 
-def test_guidance_names_sources_and_review_status(client):
-    body = client.get("/api/v1/guidance").json()
+def test_guidance_names_sources_and_review_status(client, auth):
+    body = client.get("/api/v1/guidance", headers=auth("warga1")).json()
     assert body["items"] and all(i["source"]["url"].startswith("https://") and i["reviewStatus"] == "unreviewed"
                                  for i in body["items"])
     assert [c["number"] for c in body["emergency"]["contacts"]] == ["119", "112"]
