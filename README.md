@@ -10,30 +10,32 @@ During a smoke episode, residents get an air-quality number without a next step.
 
 ## Key Features
 
-- Pick Pekanbaru or Palangka Raya from a list (no location permission) and read the hourly PM2.5 forecast with its source, age, an ISPU reference category, and the number of reports from the area in the last 7 days.
-- Protection guidance from Kementerian Kesehatan publications, cafes from Veriqu's directory as indoor places in Bandung, and an emergency screen (119, 112) that works signed out and offline.
+- Pick Pekanbaru, Palangka Raya, or Bandung from a list (no location permission) and read the hourly PM2.5 forecast with its source, age, an ISPU reference category, and the number of reports from the area in the last 7 days.
+- Protection guidance from Kementerian Kesehatan publications, cafes from Veriqu's directory as indoor places in Bandung, drink recipes from Veriqu's menu, and an emergency screen (119, 112) that works signed out and offline.
 - Submit a symptom report; a retried submit never creates a duplicate. Each report freezes the area's forecast PM2.5 from symptom onset to submission as its exposure context.
 - Follow a report's state and timeline, answer staff questions, and see an update marker when something changes.
 - Staff, in the same app, claim a report, ask for more information, respond with a disposition, close it, and publish an examination result; a correction becomes a new version.
-- A simulated facility directory with services and opening schedule, and FlowGanic's managed waste recap for the area.
+- A simulated facility directory with services and opening schedule, FlowGanic's managed waste recap for the area, and FlowGanic's drop-off places.
 - A public API for other groups: smoke advisory, an anonymous area health signal that hides counts from 1 to 4, and guidance, each behind its own scoped key.
+- Every data route needs a sign-in token (the app) or a revocable key per group (peers). The demo accounts sign in with one tap.
 
-Veriqu and FlowGanic (`kononkatanya.stei.fun`) are the partner groups in the DDD paper ([docs/Makalah_DDD.docx](docs/Makalah_DDD.docx)); both cover Kota Bandung, so Avela adds Bandung as an area (D-41). An adapter without its partner URL or key reads a fixture, and the app labels that data "Data contoh (mock)". All accounts, staff, facilities, and cases are fictional. Avela does not diagnose and is not a clinical service. Progress is in [docs/TODO.md](docs/TODO.md).
+Veriqu and FlowGanic (`kononkatanya.stei.fun`) are the partner groups in the DDD paper ([docs/Makalah_DDD.docx](docs/Makalah_DDD.docx)); both cover Kota Bandung, so Avela adds Bandung as an area (D-41). The written agreement with both groups (endpoints, data format, call limits, contacts) is in [services/core/README.md](services/core/README.md#partner-agreements). An adapter without its partner URL or key reads a fixture, and the app labels that data "Data contoh (mock)". All accounts, staff, facilities, and cases are fictional. Avela does not diagnose and is not a clinical service. Progress is in [docs/TODO.md](docs/TODO.md).
 
 ## Screenshot or Demo
 
-The core runs on the class set-top box behind `https://avela.stei.fun/api/`; interactive documentation is at [avela.stei.fun/api/docs](https://avela.stei.fun/api/docs). App screenshots and the video come with the release APK (A-14, A-15).
+Landing page: [avela-mu.vercel.app](https://avela-mu.vercel.app). The core runs on the class set-top box behind `https://avela.stei.fun/api/`; documentation is at [avela.stei.fun/api/docs](https://avela.stei.fun/api/docs), and Swagger UI at [avela.stei.fun/api/swagger](https://avela.stei.fun/api/swagger) tries requests after Authorize with a sign-in token or a group key. App screenshots and the video come with the release APK (A-14, A-15).
 
 ## Repository Layout
 
 | Path | What it is | Docs |
 | --- | --- | --- |
-| `services/core` | Core microservice: FastAPI and SQLite, deployed on the STB | [README](services/core/README.md), also exported as `README.pdf` |
+| `services/core` | Core microservice: FastAPI and SQLite, deployed on the STB | [README](services/core/README.md) |
 | `services/integration` | Integration service off the STB: Open-Meteo push job, Veriqu and FlowGanic adapters | [README.txt](services/integration/README.txt) |
 | `apps/mobile` | React Native (Expo SDK 58) app for residents and staff | [README](apps/mobile/README.md) |
+| `apps/web/docs` | Static landing page, hosted on Vercel | [README](apps/web/docs/README.md) |
 | `infra/stb` | Docker Compose, Nginx gateway with rate limits, Cloudflare Tunnel | [Deploy on the STB](services/core/README.md#deploy-on-the-stb) |
 | `docs` | PRD, architecture, decisions, design, tests, testing report | [docs/README.md](docs/README.md) |
-| `scripts/md2pdf.py` | Exports a Markdown deliverable to PDF | Usage in the file |
+| `scripts/md2pdf.py` | Exports the testing report to PDF | Usage in the file |
 
 ## Tech Stack and Rationale
 
@@ -69,7 +71,7 @@ Prerequisites: Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), Node.js 2
    EXPO_PUBLIC_API_URL=http://<laptop-ip>:8000 npx expo start
    ```
 
-4. Tests: `pytest -q` in each service (26 core, 15 integration) and `npm test` in `apps/mobile` (25). Results are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
+4. Tests: `pytest -q` in each service (31 core, 24 integration) and `npm test` in `apps/mobile` (48, plus 3 opt-in API integration tests). Results are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
 Demo accounts are `warga1`, `warga2`, `petugas1`, `petugas2`, and `petugas3` (Bandung), with the password from `AVELA_DEMO_PASSWORD`. Other groups get a key and the `uji-mitra` test account as described in [Getting Access](services/core/README.md#getting-access).
 
@@ -80,14 +82,14 @@ Each service reads its own `.env`, which is never committed. Templates: [infra/s
 | Variable | Used by | Purpose |
 | --- | --- | --- |
 | `AVELA_JWT_SECRET` | Core | Signs session tokens; 32 or more random characters |
-| `AVELA_DEMO_PASSWORD` | Core seed | Password of the four demo accounts |
+| `AVELA_DEMO_PASSWORD` | Core seed | Password of the five demo accounts |
 | `AVELA_PEER_TEST_PASSWORD` | Core seed | Separate password of `uji-mitra`, the account shared with other groups |
 | `AVELA_DB_PATH` | Core | SQLite file; `/data/avela.db` in Docker, `avela.db` locally |
 | `AVELA_DEMO_LOGIN` | Core | `1` turns on `POST /api/v1/auth/demo`, one-tap sign-in for the five demo accounts (never `uji-mitra`); anyone who reaches the API can then act as them |
 | `AVELA_CORS_ORIGINS` | Core, integration service | Comma-separated origins allowed by CORS, for the Expo web build only; unset (the default) sends no CORS headers |
 | `TUNNEL_TOKEN` | STB tunnel | Cloudflare Tunnel token for `avela.stei.fun` |
 | `AVELA_CORE_URL`, `AVELA_SNAPSHOT_KEY`, `PUSH_INTERVAL_MINUTES` | Integration service | Where and how often to push PM2.5 snapshots |
-| `VERIQU_*`, `FLOWGANIC_*` | Integration service | Partner URLs, the FlowGanic key, and an optional area mapping; an empty URL means the labelled fixture |
+| `VERIQU_*`, `FLOWGANIC_*` | Integration service | Partner URLs and keys, and an optional area mapping; an empty URL means the labelled fixture |
 | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_INTEGRATION_URL` | App | Service URLs; they hold no secret and default to the HTTPS hosts |
 
 ### Deployment

@@ -21,6 +21,8 @@ Scan the QR code with Expo Go. By default the app calls the deployed services ov
 
 To use services running on the laptop, start them with `--host 0.0.0.0` and run, for example, `EXPO_PUBLIC_API_URL=http://192.168.1.10:8000 npx expo start`.
 
+Until the `avela-int.stei.fun` hostname exists, start a quick tunnel to the integration service and point the app at it: `EXPO_PUBLIC_INTEGRATION_URL=https://<name>.trycloudflare.com npx expo start --clear` (steps in [services/integration/README.txt](../../services/integration/README.txt)).
+
 ## Demo Accounts
 
 | Username | Role | Facility |
@@ -30,7 +32,7 @@ To use services running on the laptop, start them with `--host 0.0.0.0` and run,
 | `petugas2` | Staff | Klinik Simulasi Avela B, Palangka Raya |
 | `petugas3` | Staff | Puskesmas Simulasi Avela C, Bandung |
 
-The password is the `AVELA_DEMO_PASSWORD` set on the core; it is given with the submission, not stored here.
+The password is the `AVELA_DEMO_PASSWORD` set on the core; it is given with the submission, not stored here. While the core runs with `AVELA_DEMO_LOGIN=1`, Masuk lists these five accounts under "Masuk cepat" for one-tap sign-in. Signed out, the app shows only Masuk and Darurat, because every data route needs a sign-in token.
 
 ## Test
 
@@ -49,7 +51,7 @@ npx eas-cli@latest login                     # the owner's Expo account
 npx eas-cli@latest build -p android --profile production
 ```
 
-Download the APK from the build page and rename it `Aplikasi_Release.apk`. Before tagging a release, check on a phone that the app reaches `https://avela.stei.fun/api/health` and `https://avela-int.stei.fun/health`, then run the functional table in `docs/TESTING_REPORT.md`.
+`eas.json` bakes both HTTPS URLs into the APK, so build only after `https://avela-int.stei.fun/health` answers; otherwise every partner section in the APK says the data is unavailable. Download the APK from the build page and rename it `Aplikasi_Release.apk`. It installs on Android only; an iPhone runs the app through Expo Go. On an Android phone, check that the app reaches `https://avela.stei.fun/api/health` and `https://avela-int.stei.fun/health`, run the functional table in `docs/TESTING_REPORT.md`, then attach the APK to a GitHub Release on `veinsan/avela`: the landing page's APK button opens the latest release.
 
 ## Structure
 

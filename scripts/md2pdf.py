@@ -1,4 +1,4 @@
-"""Markdown to PDF for the submission files (README.pdf, testing report). Usage, from the repository root:
+"""Markdown to PDF for the testing report (C-10); the READMEs stay Markdown (D-45). Usage, from the repository root:
 
   uv run --no-project --with markdown==3.9 --with xhtml2pdf==0.2.17 python scripts/md2pdf.py <in.md> <out.pdf> "<title>"
 """

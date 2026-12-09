@@ -1,6 +1,6 @@
 # Data Sources
 
-**Updated:** 19 November 2026. Providers are chosen (D-13); the requests behind the choice are in [API_RESEARCH.md](API_RESEARCH.md). The Open-Meteo adapter is built (A-07); the partner adapters follow in A-10. Public providers do not count toward the two-group integration requirement.
+**Updated:** 10 December 2026. Providers are chosen (D-13); the requests behind the choice are in [API_RESEARCH.md](API_RESEARCH.md). The Open-Meteo adapter and both partner adapters are built and live (A-07, A-10). Public providers do not count toward the two-group integration requirement.
 
 ## Chosen Sources
 
@@ -9,6 +9,8 @@
 | Area PM2.5 forecast | Open-Meteo Air Quality, `cams_global` | Smoke advisory, exposure context | Adapter and hourly push built in `services/integration` (A-07); live fetch checked 19 Nov |
 | Indoor places | Veriqu's cafe directory (OpenStreetMap, ODbL) | Panduan, area Bandung | Live call checked 8 Dec (D-41) |
 | Managed waste recap | FlowGanic's `/rekap` (kononkatanya) | Waste section on Beranda, area Bandung | Live call checked 8 Dec with Avela's key (D-41) |
+| Home drink recipes | Veriqu's menu, `/products` (non-coffee drinks with a recipe) | Beranda and Panduan | Live call checked 10 Dec |
+| Waste drop-off places | FlowGanic's `/pengolah` | Panduan, area Bandung | Live call checked 10 Dec |
 | Facilities | Avela's simulated facility directory (D-24) | Fasilitas tab | Three facilities seeded with area, services, and schedule (A-30, D-41) |
 | Guidance | Text written from Kemenkes publications, with sources (D-33) | Panduan, Darurat | Sources read 19 Nov (S-09, S-10) |
 
@@ -20,7 +22,7 @@ Not used in the MVP: Open-Meteo Geocoding and device location (the resident pick
 | --- | --- | --- | --- | --- |
 | `pekanbaru` | Pekanbaru, Riau | 0.5071, 101.4478 | 0.5, 101.399994 | 48 of 48 hourly PM2.5 values |
 | `palangka-raya` | Palangka Raya, Kalimantan Tengah | -2.2096, 113.9213 | -2.199997, 113.899994 | 48 of 48 hourly PM2.5 values |
-| `bandung` | Bandung, Jawa Barat (Coblong, D-41) | -6.8915, 107.6107 | Not probed yet | Not probed yet |
+| `bandung` | Bandung, Jawa Barat (Coblong, D-41) | -6.8915, 107.6107 | Not recorded | Not in the 10 Nov probe; every push since 9 Dec carries 96 hourly points |
 
 ## Open-Meteo Air Quality
 

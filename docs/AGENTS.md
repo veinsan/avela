@@ -47,7 +47,7 @@ services/core/tests/   conftest.py, test_core.py, test_environment.py, test_expo
                        test_peer_api.py, test_facilities.py, test_result_versions.py
 infra/stb/             docker-compose.yml, nginx.conf (rate limits, security headers), .env.example
 docs/                  Project documents; docs/skills/ (project skills); docs/submissions/ (course files)
-scripts/               md2pdf.py (exports a Markdown deliverable to PDF)
+scripts/               md2pdf.py (exports the testing report to PDF; READMEs stay Markdown, D-45)
 services/integration/  app/ main.py (service, push loop), upstream.py (the only network caller),
                        openmeteo.py (PM2.5 snapshot push), partners.py (envelope, cache),
                        veriqu.py, flowganic.py (anticorruption layers); fixtures/; tests/; README.txt
@@ -84,7 +84,9 @@ One bounded context per module in `services/core/app`. A new context gets its ow
 - [x] Peer API keys and public endpoints (advisory, health signal, guidance).
 - [x] Facility directory with services and schedule.
 - [x] Versioned examination results.
-- [x] Integration service: snapshot push and partner adapters (partners on labelled fixtures until A-03).
+- [x] Integration service: snapshot push and partner adapters; Veriqu (cafes, recipes) and FlowGanic (waste recap, drop-off places) live since 8 Dec (D-41), a good answer reused for 10 minutes (D-46).
+- [x] Every data route needs a sign-in token or a peer key (D-42); one-tap sign-in for the demo accounts behind `AVELA_DEMO_LOGIN` (D-43).
+- [x] Written partner agreement in `services/core/README.md` (C-16).
 - [x] Mobile app: 15 resident and staff screens, login, `ApiService.js`, validated report form, update markers, light "udara terang" theme (D-37). Checked on one phone; the staff flow on a device is pending (T-32).
 - [x] Deployment on the STB: core v0.2 at `https://avela.stei.fun/api` since 19 November.
 
@@ -105,11 +107,11 @@ Keep the behavior of checked features unless the task says to change it.
 
 Run from each directory in Git Bash. Success is every test passing.
 
-| Part | Directory | Commands | Passing on 20 Nov |
+| Part | Directory | Commands | Passing on 10 Dec |
 | --- | --- | --- | --- |
-| Core | `services/core` | `uv venv .venv && uv pip install --python .venv/Scripts/python.exe -r requirements-dev.txt`, then `.venv/Scripts/python.exe -m pytest -q` | 26 |
-| Integration service | `services/integration` | The same two commands | 15 |
-| Mobile app | `apps/mobile` | `npm install`, then `npm test` | 26 (3 integration tests skipped) |
+| Core | `services/core` | `uv venv .venv && uv pip install --python .venv/Scripts/python.exe -r requirements-dev.txt`, then `.venv/Scripts/python.exe -m pytest -q` | 31 |
+| Integration service | `services/integration` | The same two commands | 24 |
+| Mobile app | `apps/mobile` | `npm install`, then `npm test` | 48 (3 integration tests skipped) |
 | Android bundle | `apps/mobile` | `npx expo export --platform android` | Builds; catches import errors without a device |
 
 Notes:
