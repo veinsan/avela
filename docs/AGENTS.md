@@ -26,6 +26,7 @@ The root `CLAUDE.md` imports this file. Agents that do not read `CLAUDE.md` must
 | react-native-svg 15.16.0, lucide-react-native 1.76.0 | Outline icons (D-37); Jest maps Lucide to its CommonJS build |
 | expo-glass-effect 58.0.5, expo-blur 58.0.6 | Glass tab bar (D-37); blur fallback before iOS 26 |
 | Jest 30.5.2, jest-expo 58.0.15, Testing Library 14.1.0 | Mobile tests |
+| react-native-web 0.21.4, react-dom 19.3.0, @expo/metro-runtime 58.0.19 | Expo web build, for walking through flows on a laptop only |
 
 Add a dependency only when the standard library or an installed package cannot do the job.
 
@@ -115,6 +116,7 @@ Notes:
 
 - To run the core locally, follow `services/core/README.md`. Docker is not installed on the development machine; the image is built on the STB (A-04).
 - If Windows Smart App Control blocks a DLL in the integration service's new `.venv`, run it with `../core/.venv/Scripts/python.exe`, which pins the same versions.
+- To walk through the app in a browser, start the `core`, `integration`, and `mobile-web` configurations in `.claude/launch.json` (port 8081, both APIs local with `AVELA_CORS_ORIGINS`). `services/core/.env` holds local-only values and is ignored. On web, `src/utils/secureStore.web.js` keeps the session in localStorage; the web build is never shipped.
 - The opt-in API integration test drives `ApiService.js` against live services: `AVELA_IT_URL=http://127.0.0.1:8000 AVELA_IT_PASSWORD=<demo password> npm test -- api.integration`. `jest-expo` stubs `fetch` and inlines `EXPO_PUBLIC_*`, so that test brings its own HTTP client and config.
 - Pinned versions only; add an app package with `npx expo install`.
 

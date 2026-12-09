@@ -21,7 +21,6 @@
 | C-13 | YouTube video with both members presenting: the services, the integration, and a response to the two chosen groups' designs | 21, 26 | A-15 | Video link |
 | C-14 | All final links in Edunex; URLs still live when graded | 26 | A-15, A-29 | Submission confirmation; health-check log |
 | C-15 | Peer assessment: other groups rate how easy Avela's API is to use (documentation, uptime, replies to issues) | 25 | A-18, A-29 | Issue replies within 24 hours; uptime log |
-| C-16 | Written agreement with each peer (endpoints, data format, call limits, contact) recorded in both groups' READMEs | 14 | A-03 | Agreement section in README.pdf |
 | C-17 | App repository README with run steps and a demo account | 22 | A-15 | README in the app directory |
 
 One repository and one demo serve both courses (slide 4). Avela keeps the backend and the app in one repository.

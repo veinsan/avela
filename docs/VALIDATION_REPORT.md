@@ -86,7 +86,7 @@ Checks run from the repository root with an inline, read-only Python script (pat
 Not checked:
 
 - The paper's text was read from the .docx XML; its embedded diagram image was not inspected.
-- Veriqu's and FlowGanic's real endpoints and schemas are unknown until the contracts are written (Q-03), so the adapter descriptions are Avela's side only.
+- Veriqu's and FlowGanic's real endpoints and schemas are were unknown at that check, so the adapter descriptions were Avela's side only. Both were wired live on 8 Dec (D-41).
 - The core does not yet do what D-24, D-26, and D-27 describe; A-30, A-31, and A-25 cover that work.
 
 ## Earlier Revision: Realignment with Decisions and Built Code (12 November 2026)

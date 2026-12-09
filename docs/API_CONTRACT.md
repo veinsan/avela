@@ -194,7 +194,7 @@ Base URL `https://avela-int.stei.fun`. The app calls these; the service calls th
 
 | Endpoint | Function | Notes |
 | --- | --- | --- |
-| `GET /areas/{areaId}/cafes` | Cafes from Veriqu's directory in the kecamatan the area maps to (`bandung` to Coblong), at most 10 | Shown in Panduan with OpenStreetMap attribution (D-41) |
+| `GET /areas/{areaId}/cafes` | Cafes from Veriqu's directory in the kecamatan the area maps to (`bandung` to Coblong), at most 5, those with opening hours first | Shown in Panduan with OpenStreetMap attribution (D-41) |
 | `GET /areas/{areaId}/waste` | FlowGanic's managed waste per waste type, summed over the RW the area maps to | Shown on Beranda (D-41) |
 | `GET /health` | Liveness, whether the push job is on, and the last push result | Built (A-07) |
 
@@ -216,4 +216,4 @@ The two groups are fixed by the DDD paper (D-23); the features follow their APIs
 | Veriqu (`veriqu.stei.fun`) | Direktori Kafe | Cafes in Kota Bandung from OpenStreetMap | Cafe to indoor place: name, address, kecamatan, opening hours, Wi-Fi | Indoor places in Panduan |
 | FlowGanic (`kononkatanya.stei.fun`) | Analitik dan Pelaporan | Aggregate managed waste per RW and waste type | Their RW ids (`rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`) to `bandung`; `terkelola_kg` summed per waste type | Waste section in the environment part of Beranda |
 
-No resident data is sent to either group. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=10&sort=name&filter=area='Coblong'` (public, no key) and `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35). Record each agreement with [the peer-integration skill](skills/integrate-peer-api/SKILL.md).
+No resident data is sent to either group. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'` (public, no key) and `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35).

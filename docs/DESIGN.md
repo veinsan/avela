@@ -352,7 +352,7 @@ FlowGanic's waste recap is a short list on Beranda below the community signal: w
 
 ### Form and Attachment
 
-Attachments are a stretch item (A-11); the attachment rules below apply only if it is built.
+Attachments are out of scope; the rules below apply only if they are ever built.
 
 Use persistent labels, optional markers, inline errors, preserved values, and a clear submission preview. On invalid submission focus the first invalid field and expose its message to assistive technology. File type/size limits must be visible before selection. Failed uploads show retry/remove actions. Screen-reader reading order follows the form, including validation and attachment status.
 

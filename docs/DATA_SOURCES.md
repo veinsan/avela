@@ -8,12 +8,11 @@
 | --- | --- | --- | --- |
 | Area PM2.5 forecast | Open-Meteo Air Quality, `cams_global` | Smoke advisory, exposure context | Adapter and hourly push built in `services/integration` (A-07); live fetch checked 19 Nov |
 | Indoor places | Veriqu's cafe directory (OpenStreetMap, ODbL) | Panduan, area Bandung | Live call checked 8 Dec (D-41) |
-| Managed waste recap | FlowGanic's `/rekap` (kononkatanya) | Waste section on Beranda, area Bandung | Adapter on a fixture in FlowGanic's shape until their API key is set (D-41) |
-| Facilities | Avela's simulated facility directory (D-24) | Fasilitas tab | Two facilities seeded with area, services, and schedule (A-30) |
+| Managed waste recap | FlowGanic's `/rekap` (kononkatanya) | Waste section on Beranda, area Bandung | Live call checked 8 Dec with Avela's key (D-41) |
+| Facilities | Avela's simulated facility directory (D-24) | Fasilitas tab | Three facilities seeded with area, services, and schedule (A-30, D-41) |
 | Guidance | Text written from Kemenkes publications, with sources (D-33) | Panduan, Darurat | Sources read 19 Nov (S-09, S-10) |
-| Local weather | BMKG village forecast | Optional weather panel | Stretch; needs verified area codes |
 
-Not used in the MVP: Open-Meteo Geocoding and device location (the resident picks an area from a list, D-25), OpenAQ station observations (only needed for R-01).
+Not used in the MVP: Open-Meteo Geocoding and device location (the resident picks an area from a list, D-25), OpenAQ station observations, BMKG village forecasts.
 
 ## Pilot Areas
 
@@ -48,7 +47,7 @@ The advisory places the 24-hour mean of the forecast in the PM2.5 bands of Perme
 
 The mean uses the forecast values valid in the 24 hours up to now; with fewer than 18 values the label is null. The app labels it "mengacu ISPU". Do not use US or European AQI names, and do not present the category as an official ISPU reading: ISPU is computed from station measurements, and Avela has a model forecast.
 
-## BMKG Weather (stretch)
+## BMKG Weather (not built)
 
 [Specification](https://data.bmkg.go.id/prakiraan-cuaca/): three-day village forecasts at three-hour steps, 60 requests a minute per IP, BMKG attribution required. It needs the `adm4` code of a village in each pilot area. The only request run so far used BMKG's own Jakarta example. Weather does not measure PM2.5.
 
@@ -69,11 +68,11 @@ Facility data is Avela's own simulated list (D-24), not OpenStreetMap or a publi
 | Public Nominatim | [Policy](https://operations.osmfoundation.org/policies/nominatim/) forbids autocomplete and heavy app use. |
 | Infermedica | A symptom checker; Avela's review is done by people. |
 | openFDA | US drug data; not relevant to Indonesian care. |
-| NASA FIRMS, HYSPLIT, WorldPop | Possible inputs for R-01 only. |
+| NASA FIRMS, HYSPLIT, WorldPop | Only useful for a custom forecast model, which is out of scope. |
 
 ## Remaining Audit (A-02)
 
 1. ISPU breakpoints: read 19 Nov (S-08, D-29).
-2. BMKG panel: dropped from the MVP; it stays a stretch item and needs a verified `adm4` code per area.
+2. BMKG panel: dropped; it is not built.
 3. Run the adapter's failure paths: timeout, 429, and a changed schema (T-21, T-23).
 4. Confirm attribution text appears on Beranda.

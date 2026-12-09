@@ -127,20 +127,19 @@ Retrying with the same `Idempotency-Key` and body returns the same report (`200`
 
 Every error has the shape `{"error": {"code", "message", "requestId", "retryable"}}`. State changes take `expectedVersion`; a stale version returns `409 VERSION_CONFLICT`. Another person's resource returns `404 NOT_FOUND`. Codes: `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_REVIEWER`, `NOT_FOUND`, `VALIDATION_FAILED`, `UNKNOWN_AREA`, `UNKNOWN_FACILITY`, `IDEMPOTENCY_CONFLICT`, `VERSION_CONFLICT`, `REPORT_NOT_RESPONDED`, `RATE_LIMITED`.
 
-## Peer Agreements
+## Partner APIs
 
-The two groups Avela consumes are fixed by the DDD paper; the features follow their APIs (D-41). Each agreement is recorded here and in the partner's README.
+The two groups Avela consumes are fixed by the DDD paper; the features follow their APIs (D-41).
 
 | Field | Veriqu | FlowGanic |
 | --- | --- | --- |
 | Base URL and docs | `https://veriqu.stei.fun/api`, docs at `/api/docs/` | `https://kononkatanya.stei.fun/api`, docs at `/api/docs` |
 | Their context | Direktori Kafe | Analitik dan Pelaporan |
-| Endpoint Avela calls | `GET /cafes?perPage=10&sort=name&filter=area='Coblong'`, public | `GET /rekap?wilayah_id=<rw>` for `rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`, header `X-API-Key` |
+| Endpoint Avela calls | `GET /cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'`, public | `GET /rekap?wilayah_id=<rw>` for `rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`, header `X-API-Key` |
 | What Avela uses | Name, address, kecamatan, opening hours, Wi-Fi; shown in Panduan for Bandung | `per_jenis.*.terkelola_kg`, summed per waste type; shown on Beranda for Bandung |
 | Call limit | Not stated; Avela caches the last good answer | 5 requests a second per IP, burst 20 |
 | What they use from Avela | To be confirmed | `/areas`, `/areas/{id}/advisory`, `/guidance`, `/facilities` (open endpoints, per their app) |
-| Contact | To fill in | To fill in |
-| Mock in use | No, live since 8 Dec | Fixture in their `/rekap` shape until their key is set |
+| Mock in use | No, live since 8 Dec | No, live since 8 Dec |
 
 No resident data is sent to either group.
 
@@ -155,7 +154,7 @@ export AVELA_JWT_SECRET=$(python -c "import secrets;print(secrets.token_urlsafe(
 
 Interactive docs: `http://127.0.0.1:8000/api/docs`. Tests: `.venv/Scripts/python.exe -m pytest -q`.
 
-Demo accounts (password from `AVELA_DEMO_PASSWORD`): `warga1`, `warga2` (residents), `petugas1` (demo-facility-001, Pekanbaru), `petugas2` (demo-facility-002, Palangka Raya). Set `AVELA_PEER_TEST_PASSWORD` before seeding to create `uji-mitra`.
+Demo accounts (password from `AVELA_DEMO_PASSWORD`): `warga1`, `warga2` (residents), `petugas1` (demo-facility-001, Pekanbaru), `petugas2` (demo-facility-002, Palangka Raya), `petugas3` (demo-facility-003, Bandung). Set `AVELA_PEER_TEST_PASSWORD` before seeding to create `uji-mitra`.
 
 ## Deploy on the STB
 

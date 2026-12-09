@@ -41,7 +41,7 @@ Core subdomain: **care-episode coordination** (Koordinasi Episode Layanan). It c
 | Identity and Access (Identitas dan Akses) | Generic | Authentication, resident and staff roles, staff facility membership, API keys for other groups | Core, `security.py`, `keys.py` | Built |
 | Notifications (Notifikasi) | Generic | Update markers when a report changes state or a result is published | Derived from report and result changes in the app, `UpdatesContext.js` | Built |
 | Cafe Directory (Direktori Kafe) | Peer, Veriqu | Cafes in Kota Bandung from OpenStreetMap | Veriqu, through `veriqu.py` in the integration service | Live (D-41) |
-| Waste Distribution Coordination (Koordinasi Distribusi Sampah) | Peer, FlowGanic | Managed waste volume per RW and waste type | FlowGanic, through `flowganic.py` in the integration service | Fixture in their shape until their key is set (D-41) |
+| Waste Distribution Coordination (Koordinasi Distribusi Sampah) | Peer, FlowGanic | Managed waste volume per RW and waste type | FlowGanic, through `flowganic.py` in the integration service | Live (D-41) |
 
 Avela's own contexts are modules of one core microservice, except Environment, which runs in the integration service. They are split into separate containers only if deployment forces it.
 

@@ -53,7 +53,7 @@ Fewer unnecessary trips and faster care are long-term hypotheses. A classroom de
 | US-13 | As a resident, I want to see how waste is managed in my area so that I understand local environmental conditions. | Beranda shows FlowGanic's managed waste volume per waste type for the area, with source and time. With no data for the area, or with FlowGanic down, the section says so and the rest of Beranda works. |
 | US-14 | As a peer group, I want Avela's smoke advisory and protection guidance so that my app can warn its users. | With a valid key, the advisory and guidance endpoints return non-sensitive data only. |
 
-US-04 (optional photo attachment) is a stretch item; see section 7.
+US-04 (optional photo attachment) is out of scope; see section 7.
 
 ## 5. Functional Requirements
 
@@ -67,7 +67,7 @@ US-04 (optional photo attachment) is a stretch item; see section 7.
 | FR-07 | Show report state and timeline to the resident. | US-05 | Built: API, Laporan, and Detail Laporan |
 | FR-08 | Serve the simulated facility directory with services and opening schedule. | US-07 | Built: API, Fasilitas, and Detail Fasilitas |
 | FR-09 | Publish examination results to the report's owner; store a correction as a new version. | US-08 | Built: API with versions and Hasil Pemeriksaan |
-| FR-10 | Use Veriqu's cafe directory and FlowGanic's waste recap in visible features (D-41). | US-02, US-13 | Veriqu live; FlowGanic on a labelled fixture until its key is set |
+| FR-10 | Use Veriqu's cafe directory and FlowGanic's waste recap in visible features (D-41). | US-02, US-13 | Both live since 8 Dec |
 | FR-11 | Publish an API with documentation, per-group keys, and a test account. | US-09, US-14 | Endpoints and key CLI built; keys issued in A-18 |
 | FR-12 | Handle loading, empty, stale, unavailable, and retry states on every data screen. | All | Built in the app; device check in A-14 |
 | FR-13 | Freeze an exposure context onto each report at submission. | US-10 | Built: API and the exposure panel |
@@ -76,7 +76,7 @@ US-04 (optional photo attachment) is a stretch item; see section 7.
 | FR-16 | Show staff screens only to staff accounts in the same app. | US-06 | Built: tabs by role |
 | FR-17 | Show an in-app update marker when a report changes state or a result is published. | US-05, US-08 | Built: row markers and Laporan tab badge |
 
-FR-05 (attachments) is a stretch item. Push notifications, booking, pharmacy orders, and video consultation are not part of the product.
+FR-05 (attachments) is out of scope. Push notifications, booking, pharmacy orders, and video consultation are not part of the product.
 
 ## 6. Non-Functional Requirements
 
@@ -109,13 +109,11 @@ Read latency and peer-key quotas are set after the first STB measurement (A-04, 
 - Public API: areas, smoke advisory, area health signal, protection guidance.
 - Core on the STB, integration service off the STB, release APK, and all course artifacts.
 
-**Stretch, only after M3 passes**
-
-- US-04 / FR-05 photo attachments (A-11).
-- Custom PM2.5 forecast model with a baseline comparison (R-01).
-- BMKG weather panel if the area codes are verified.
-
 **Out of scope**
+
+- US-04 / FR-05 photo attachments.
+- A custom PM2.5 forecast model.
+- A BMKG weather panel.
 
 Diagnosis or prescribing by software; emergency dispatch; real patient data or hospital record exchange; evacuation orders and route safety; shelter and logistics; billing; a staff web console; device location and geocoding search; nationwide coverage; 3D visuals; a multi-agent LLM pipeline.
 

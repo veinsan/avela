@@ -17,7 +17,6 @@
 | `feat/` | A capability in the core, integration service, or app | `feat/exposure-context` |
 | `infra/` | Deployment and runtime configuration | `infra/stb-deployment` |
 | `fix/` | One defect with a regression test | `fix/report-retry-duplicates` |
-| `research/` | Stretch experiments | `research/pm25-baseline` |
 
 Lowercase with hyphens. No names, credentials, or patient details. Put task IDs in the commit or pull-request text.
 
@@ -46,8 +45,6 @@ Create a branch when its work starts.
 | `chore/mobile-tests` | A-28 | M3 |
 | `chore/android-release` | A-14 | M4 |
 | `docs/final-submission` | A-15 | M4 |
-| `feat/report-attachments` | A-11 | Stretch |
-| `research/pm25-baseline` | R-01 | Stretch |
 
 The uncommitted work on `main` today (core API, STB files, DDD draft, realigned documents) goes in as the baseline for A-22, either directly on `main` or through `docs/plan-realignment`.
 
