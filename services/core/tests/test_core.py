@@ -130,3 +130,16 @@ def test_docs_pages(client):
 def test_cors_is_off_unless_configured(client):
     r = client.get("/api/v1/areas", headers={"Origin": "http://localhost:8081"})
     assert "access-control-allow-origin" not in r.headers
+
+
+def test_demo_login_is_off_by_default_and_never_signs_in_the_peer_account(client, monkeypatch):
+    assert client.post("/api/v1/auth/demo", json={"username": "petugas3"}).status_code == 404
+    monkeypatch.setenv("AVELA_DEMO_LOGIN", "1")
+    r = client.post("/api/v1/auth/demo", json={"username": "petugas3"})
+    assert r.status_code == 200
+    me = client.get("/api/v1/me", headers={"Authorization": f"Bearer {r.json()['accessToken']}"}).json()
+    assert me["username"] == "petugas3" and me["role"] == "staff"
+    from app.seed import seed
+    seed("test-password-only", "peer-password-only")
+    for name in ("uji-mitra", "nobody"):
+        assert client.post("/api/v1/auth/demo", json={"username": name}).json()["error"]["code"] == "INVALID_CREDENTIALS"

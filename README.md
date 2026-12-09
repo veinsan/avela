@@ -83,6 +83,7 @@ Each service reads its own `.env`, which is never committed. Templates: [infra/s
 | `AVELA_DEMO_PASSWORD` | Core seed | Password of the four demo accounts |
 | `AVELA_PEER_TEST_PASSWORD` | Core seed | Separate password of `uji-mitra`, the account shared with other groups |
 | `AVELA_DB_PATH` | Core | SQLite file; `/data/avela.db` in Docker, `avela.db` locally |
+| `AVELA_DEMO_LOGIN` | Core | `1` turns on `POST /api/v1/auth/demo`, one-tap sign-in for the five demo accounts (never `uji-mitra`); anyone who reaches the API can then act as them |
 | `AVELA_CORS_ORIGINS` | Core, integration service | Comma-separated origins allowed by CORS, for the Expo web build only; unset (the default) sends no CORS headers |
 | `TUNNEL_TOKEN` | STB tunnel | Cloudflare Tunnel token for `avela.stei.fun` |
 | `AVELA_CORE_URL`, `AVELA_SNAPSHOT_KEY`, `PUSH_INTERVAL_MINUTES` | Integration service | Where and how often to push PM2.5 snapshots |
