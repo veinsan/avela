@@ -10,4 +10,5 @@ test('signed out, the app offers only sign-in and the emergency numbers', () => 
   const { stackScreensFor } = require('../src/navigation/RootNavigator');
   expect(stackScreensFor(false)).toEqual(['Masuk', 'Darurat']);
   expect(stackScreensFor(true)[0]).toBe('Tabs');
+  expect(stackScreensFor(true)).not.toContain('Masuk'); // otherwise sign-in stays on top after switching accounts
 });
