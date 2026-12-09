@@ -1,25 +1,27 @@
 import { Linking, Pressable, View } from 'react-native';
-import { Phone, ShieldCheck, Star } from 'lucide-react-native';
+import { MapPin, Phone, ShieldCheck, Wifi } from 'lucide-react-native';
 
 import PartnerSection from '../components/PartnerSection';
 import { AppText, Button, Divider, ErrorView, Icon, LoadingView, PageHeader, Screen, Section } from '../components/ui';
+import { useArea } from '../context/AreaContext';
 import { useLoad } from '../hooks/useLoad';
-import { getGuidance, getProtectiveProducts } from '../services/ApiService';
+import { getCafes, getGuidance } from '../services/ApiService';
 import { spacing } from '../theme';
 
 const REVIEW = { unreviewed: 'Belum ditinjau tenaga kesehatan', reviewed: 'Sudah ditinjau' };
 
 export default function GuidanceScreen({ navigation }) {
   const guidance = useLoad(() => getGuidance(), []);
-  const products = useLoad(() => getProtectiveProducts(), []);
-  const items = products.data && products.data.data ? products.data.data : [];
+  const { area } = useArea();
+  const cafes = useLoad(() => (area ? getCafes(area.id) : Promise.resolve(null)), [area && area.id]);
+  const items = cafes.data && cafes.data.data ? cafes.data.data : [];
 
   return (
     <Screen
       refreshing={guidance.refreshing}
       onRefresh={() => {
         guidance.refresh();
-        products.refresh();
+        cafes.refresh();
       }}
     >
       <PageHeader title="Panduan perlindungan"
@@ -46,25 +48,34 @@ export default function GuidanceScreen({ navigation }) {
         </Section>
       ))}
 
-      <Section title="Produk pelindung">
-        <AppText color="textMuted">Entri katalog mitra, bukan resep atau anjuran medis.</AppText>
-        <PartnerSection envelope={products.data} loading={products.loading} isEmpty={!items.length}>
-          {items.map((p, i) => (
-            <View key={p.id} style={{ gap: spacing.md }}>
-              {i ? <Divider /> : null}
-              <View style={{ gap: 2 }}>
-                <AppText variant="bodyStrong">{p.name}</AppText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Icon as={Star} size={14} color="textMuted" />
-                  <AppText variant="caption" color="textMuted">
-                    {p.ratingSummary.average.toLocaleString('id-ID')} dari 5, {p.ratingSummary.count} ulasan
-                  </AppText>
+      {area ? (
+        <Section title="Tempat menunggu di dalam ruangan">
+          <AppText color="textMuted">Kafe di sekitar wilayah Anda dari direktori mitra. Bukan anjuran medis.</AppText>
+          <PartnerSection envelope={cafes.data} loading={cafes.loading} isEmpty={!items.length}>
+            {items.map((c, i) => (
+              <View key={c.id} style={{ gap: spacing.md }}>
+                {i ? <Divider /> : null}
+                <View style={{ gap: 2 }}>
+                  <AppText variant="bodyStrong">{c.name}</AppText>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Icon as={MapPin} size={14} color="textMuted" />
+                    <AppText variant="caption" color="textMuted" style={{ flexShrink: 1 }}>
+                      {c.address || `Kecamatan ${c.district}, alamat tidak ada data`}
+                    </AppText>
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    {c.wifi ? <Icon as={Wifi} size={14} color="textMuted" /> : null}
+                    <AppText variant="caption" color="textMuted">
+                      {c.openingHours ? `Jam buka ${c.openingHours}` : 'Jam buka tidak ada data'}{c.wifi ? ', ada Wi-Fi' : ''}
+                    </AppText>
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
-        </PartnerSection>
-      </Section>
+            ))}
+            <AppText variant="caption" color="textMuted">Data kafe © kontributor OpenStreetMap (ODbL).</AppText>
+          </PartnerSection>
+        </Section>
+      ) : null}
     </Screen>
   );
 }

@@ -15,7 +15,7 @@
 
 ## Acceptance Scenarios
 
-Status: Pass (automated test passes), Partial, Planned, Stretch.
+Status: Pass (automated test passes), Partial, Planned, Out of scope.
 
 | ID | Scenario and expected result | Requirement | Status |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ Status: Pass (automated test passes), Partial, Planned, Stretch.
 | T-10 | Information request and resident reply keep author and order. | US-06 | Pass: `test_full_review_cycle_and_result_delivery` |
 | T-11 | A submitted report never appears as reviewed. | US-05, G-03 | Pass: API state, `a submitted report never reads as reviewed`; screen copy audit in A-28 |
 | T-12 | A published result reaches only the report's owner; a draft stays hidden. | US-08 | Pass: `test_full_review_cycle_and_result_delivery` |
-| T-13 | Attachment upload fails or is skipped: the report still works. | FR-05 | Stretch |
+| T-13 | Attachment upload fails or is skipped: the report still works. | FR-05 | Out of scope |
 | T-14 | Veriqu products show in Panduan and FlowGanic's waste recap on Beranda, each with its source and a request log. | FR-10, US-02, US-13 | Partial: screens and adapters built on labelled fixtures; live calls and logs wait on A-03 |
 | T-15 | Peer timeout, 429, or malformed body: the app shows an unavailable state and keeps working. | NFR-04 | Pass: `test_veriqu_failure_serves_last_good_answer_as_stale_or_unavailable`, `a partner outage becomes an unavailable envelope instead of an error`, `a partner outage collapses to one line and hides the content` |
 | T-16 | STB restart keeps the database; limits are set; no outbound provider call from the core. | NFR-03 | Pass on the STB 19 Nov: data intact after restart and restore, `docker stats` inside every limit, snapshots arrive by push only |
@@ -52,7 +52,7 @@ Status: Pass (automated test passes), Partial, Planned, Stretch.
 | T-32 | A staff account completes queue, claim, ask, respond, close, and publish result on a device. | US-06, FR-16 | Partial: screens built; action rules pass `staff see only the actions valid for the state and their role in it`; device run in A-14 |
 | T-33 | A resident account never sees the staff tabs; a staff account cannot open Form Laporan. | FR-16 | Pass: `residents and staff get separate tab sets`; the API also refuses a staff report (`test_report_validation`) |
 | T-34 | Correcting a published result creates a new version; the owner reads the latest and the earlier one. | US-08, FR-09 | Pass (API): `test_correction_is_a_new_version_and_the_old_one_stays_readable`; screen in A-26 |
-| T-35 | A FlowGanic area code maps to the right pilot area; an unmapped code is dropped, not guessed. | US-13 | Pass (fixture codes): `test_waste_recap_maps_codes_and_drops_unmapped_ones`; agreed codes pending (Q-03) |
+| T-35 | A FlowGanic area code maps to the right pilot area; an unmapped code is dropped, not guessed. | US-13 | Pass: `test_waste_recap_sums_the_mapped_rw_per_type` with FlowGanic's real RW codes (D-41) |
 | T-36 | The Laporan tab shows an update marker after a state change or a new result. | FR-17 | Partial: `update markers compare against the last time Laporan was opened`; device check in A-14 |
 
 T-22 (BMKG code mapping) applies only if the weather panel is built.
@@ -84,4 +84,4 @@ For each run, record the date, commit, device or environment, command or steps, 
 
 ## Release Criteria
 
-Every scenario that is not Stretch passes. The course artifacts in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md) exist. Any peer mock is named as a mock.
+Every scenario that is in scope passes. The course artifacts in [COURSE_REQUIREMENTS.md](COURSE_REQUIREMENTS.md) exist. Any peer mock is named as a mock.

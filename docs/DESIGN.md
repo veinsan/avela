@@ -344,15 +344,15 @@ The community signal is one caption-size row inside the "Tentang data" toggle un
 
 Use a short heading and a small number of readable actions, linking to the fuller reviewed source. Show review status where appropriate. A preparation link and a symptom-report link serve different needs; do not turn the latter into an automated diagnosis promise. Exact clinical wording requires review and remains outside this visual specification.
 
-Protective products from Veriqu sit below the guidance text, never above it. Each shows the product name, the rating summary in text, and "Sumber: Veriqu". They are catalogue entries, not prescriptions, and the section disappears into one unavailable line when Veriqu is down.
+Cafes from Veriqu sit below the guidance text, never above it, under "Tempat menunggu di dalam ruangan". Each shows the name, the address, and the opening hours in words, and the list ends with the OpenStreetMap attribution and "Sumber: Veriqu". They are directory entries, not advice; the section is one line when Veriqu is down or the area is not Bandung.
 
 ### Partner Environment Section
 
-FlowGanic's waste recap is a short list on Beranda below the community signal: waste type and managed volume with its unit, the period, and "Sumber: FlowGanic". It uses no status color and makes no claim about smoke or health.
+FlowGanic's waste recap is a short list on Beranda below the community signal: waste type and managed volume with its unit, the period when FlowGanic gives one, and "Sumber: FlowGanic". It uses no status color and makes no claim about smoke or health.
 
 ### Form and Attachment
 
-Attachments are a stretch item (A-11); the attachment rules below apply only if it is built.
+Attachments are out of scope; the rules below apply only if they are ever built.
 
 Use persistent labels, optional markers, inline errors, preserved values, and a clear submission preview. On invalid submission focus the first invalid field and expose its message to assistive technology. File type/size limits must be visible before selection. Failed uploads show retry/remove actions. Screen-reader reading order follows the form, including validation and attachment status.
 

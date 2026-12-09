@@ -168,11 +168,4 @@ The paper was submitted on 16 November. The other M1 steps are due with M2.
 | A-14 | Release and test the APK | PWAM | A-12, A-13, A-28 | `Aplikasi_Release.apk` from EAS, with icon and splash, installs on a device and passes the demo script over HTTPS. |
 | A-15 | Assemble the submission | Both | A-14, A-16, A-18 | README.pdf, README.txt, testing report PDF, repository README with run steps and demo accounts, and the YouTube video are linked in Edunex. Internal freeze on 11 Dec. |
 
-### Stretch
-
-| ID | Step | Track | Depends on | Completion criteria |
-| --- | --- | --- | --- | --- |
-| A-11 | Photo attachments | Both | A-26 | Private, size-limited upload with owner-only retrieval and failure handling. |
-| R-01 | Custom PM2.5 forecast | TST | A-02 | A holdout comparison against the provider forecast justifies or rejects it. |
-
 A-17 (scope-freeze gate) is retired; the decisions of 12 November replace it.

@@ -9,7 +9,7 @@ What it does
 ------------
 1. Environment context (conformist to Open-Meteo). Every 60 minutes it fetches
    the hourly PM2.5 forecast (domain cams_global, two past days and two forecast
-   days) for the pilot areas Pekanbaru and Palangka Raya and pushes one snapshot
+   days) for the pilot areas Pekanbaru, Palangka Raya, and Bandung and pushes one snapshot
    per area to the core:
        PUT https://avela.stei.fun/api/v1/internal/areas/{areaId}/snapshot
        header X-API-Key, scope snapshots:write
@@ -17,20 +17,21 @@ What it does
    A failed fetch pushes nothing, so the core keeps serving its last snapshot
    and marks it stale after 2 hours.
 
-2. Anticorruption layer for Veriqu (Katalog Produk). Translates Veriqu's
-   products into Avela's protective-product items (name, category, rating
-   summary, link) and keeps only masks and air purifiers.
+2. Anticorruption layer for Veriqu (Direktori Kafe, veriqu.stei.fun).
+   Asks the public GET /cafes for the kecamatan mapped to the area (bandung
+   to Coblong, at most 10, by name) and translates each cafe into an indoor
+   place: name, address, kecamatan, opening hours, Wi-Fi. No key.
 
-3. Anticorruption layer for FlowGanic (Koordinasi Distribusi Sampah).
-   Translates FlowGanic's managed waste volume per RW or kelurahan code into a
-   recap per Avela pilot area and waste type. A code outside the agreed mapping
-   is dropped, never guessed.
+3. Anticorruption layer for FlowGanic (Koordinasi Distribusi Sampah,
+   kononkatanya.stei.fun). Asks GET /rekap once per RW mapped to bandung
+   (rw05-lebak-siliwangi, rw07-lebak-gede, rw03-dago) with X-API-Key and sums
+   terkelola_kg per waste type. Other areas answer covered: false.
 
 Endpoints (called by the Avela app)
 -----------------------------------
 GET /health                  liveness, push job on or off, last push result
-GET /guidance/products       Veriqu protective products
-GET /areas/{areaId}/waste    FlowGanic waste recap for pekanbaru or palangka-raya
+GET /areas/{areaId}/cafes    Veriqu cafes for bandung
+GET /areas/{areaId}/waste    FlowGanic waste recap for bandung
 
 The partner endpoints always answer 200 with this envelope:
 
@@ -44,14 +45,12 @@ these log lines are the request evidence for the README and the video.
 
 Agreements and mocks
 --------------------
-Veriqu and FlowGanic are the two groups named in Avela's DDD paper. Until each
-signs a written contract (endpoints, data format, call limit, contact), its
-adapter reads a fictional fixture in fixtures/ and every answer carries
-isMock: true; the app shows "Data contoh (mock)". To switch to the live
-service set VERIQU_BASE_URL and VERIQU_API_KEY, or FLOWGANIC_BASE_URL,
-FLOWGANIC_API_KEY and FLOWGANIC_AREA_CODES, in .env. If the partner's real
-schema differs from the fixture, only translate() in app/veriqu.py or
-app/flowganic.py changes.
+Veriqu and FlowGanic are the two groups named in Avela's DDD paper; the
+features follow their real APIs (decision D-41). The agreement table is in
+services/core/README.md. Set VERIQU_BASE_URL, and FLOWGANIC_BASE_URL with
+FLOWGANIC_API_KEY, in .env to call them live. With a base URL empty the adapter
+reads a fixture in fixtures/ shaped like that partner's own response, and
+every answer carries isMock: true; the app shows "Data contoh (mock)".
 
 No resident data is ever sent to a partner.
 

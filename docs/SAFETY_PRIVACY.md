@@ -62,9 +62,9 @@ Collect only what the demo journey needs: complaint, onset, course, optional con
 
 Each guidance item carries its source title and link, version, and review status. Unreviewed text is labelled as such in the app.
 
-## Stretch: Attachments
+## Out of Scope: Attachments
 
-If A-11 starts: files are untrusted, size and type are checked, storage is private, retrieval checks ownership, and no real photo is used as a fixture. No image or complaint text is sent to an external AI service.
+If attachments are ever built: files are untrusted, size and type are checked, storage is private, retrieval checks ownership, and no real photo is used as a fixture. No image or complaint text is sent to an external AI service.
 
 ## What a Successful Demo Shows
 

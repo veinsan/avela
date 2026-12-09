@@ -20,7 +20,7 @@ def push(client, area, body, key=None):
 
 
 def test_areas_seeded_and_advisory_unavailable_without_snapshot(client):
-    assert [a["id"] for a in client.get("/api/v1/areas").json()["items"]] == ["palangka-raya", "pekanbaru"]
+    assert [a["id"] for a in client.get("/api/v1/areas").json()["items"]] == ["bandung", "palangka-raya", "pekanbaru"]
     adv = client.get("/api/v1/areas/pekanbaru/advisory").json()
     assert adv["freshness"] == "unavailable" and adv["current"] is None and adv["series"] is None
     assert client.get("/api/v1/areas/jakarta/advisory").status_code == 404

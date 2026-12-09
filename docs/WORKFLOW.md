@@ -11,11 +11,11 @@
 
 Implementation is authorized for everything in scope in [PRD.md](PRD.md) section 7. Work without asking on tasks in the implementation plan, their tests, and the documents they affect.
 
-Work in milestone order. Do not start a later milestone's task while an earlier milestone has an unblocked task, unless the owner says so. Stretch tasks wait until M3 passes.
+Work in milestone order. Do not start a later milestone's task while an earlier milestone has an unblocked task, unless the owner says so.
 
 ## Ask First
 
-- A change to PRD scope, or starting a stretch item.
+- A change to PRD scope.
 - Anything in the Proposed or Open tables of [DECISIONS.md](DECISIONS.md) that the task depends on.
 - A new dependency, service, or hosting choice.
 - Anything that touches a real person, a real facility, or a shared course account.

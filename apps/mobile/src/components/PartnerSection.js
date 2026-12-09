@@ -8,6 +8,9 @@ import { spacing } from '../theme';
 // never blocks the rest of the screen (NFR-04).
 export default function PartnerSection({ envelope, loading, children, isEmpty }) {
   if (loading) return <LoadingView label={`Memuat data mitra`} />;
+  if (envelope && envelope.covered === false) {
+    return <AppText color="textMuted">Mitra ini baru mencakup wilayah Bandung.</AppText>;
+  }
   if (!envelope || envelope.freshness === 'unavailable' || !envelope.data) {
     return <AppText color="textMuted">Data mitra sedang tidak tersedia.</AppText>;
   }

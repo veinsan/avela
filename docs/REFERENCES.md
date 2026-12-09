@@ -47,7 +47,7 @@ The task refines an existing proposed design document. Existing tokens are retai
 
 | Need | Source to find | Tracked in |
 | --- | --- | --- |
-| Peer services | The class API Registry and Veriqu's and FlowGanic's documentation and DDD papers | Q-03 |
+| Peer services | The class API Registry and Veriqu's and FlowGanic's documentation and DDD papers | D-41 |
 
 The ISPU bands and the guidance and emergency sources were read on 19 November (S-08 to S-10).
 
