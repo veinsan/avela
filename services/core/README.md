@@ -9,7 +9,8 @@ This file is the source of the backend `README.pdf`; regenerate it with `scripts
 | Item | Value |
 | --- | --- |
 | Base URL | `https://avela.stei.fun/api/v1` |
-| Swagger UI | `https://avela.stei.fun/api/docs` |
+| API docs (Redoc) | `https://avela.stei.fun/api/docs` |
+| Swagger UI (try requests) | `https://avela.stei.fun/api/swagger` |
 | OpenAPI | `https://avela.stei.fun/api/openapi.json` |
 | Liveness | `https://avela.stei.fun/api/health` |
 | Auth | `Authorization: Bearer <token>` for app users; `X-API-Key` for other groups' servers |
