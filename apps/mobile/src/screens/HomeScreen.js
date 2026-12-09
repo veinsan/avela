@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChevronDown, ChevronUp, MapPin, ShieldCheck, TriangleAlert } from 'lucide-react-native';
 
 import EmergencyButton from '../components/EmergencyButton';
-import { PartnersStrip, WasteCard } from '../components/PartnerCards';
+import { PartnersStrip, RecipeShowcase, WasteCard } from '../components/PartnerCards';
 import PartnerSection from '../components/PartnerSection';
 import { ActionTile, AppText, Button, ErrorView, Icon, LoadingView, Panel, Row, RowList, Screen, Section, SimulationLabel,
   StatusPill, SunMark, shadow } from '../components/ui';
@@ -402,6 +402,13 @@ export default function HomeScreen({ navigation }) {
       <Section title="Pengelolaan sampah di wilayah ini">
         <PartnerSection envelope={waste.data} loading={waste.loading} isEmpty={!wasteItems.length}>
           <WasteCard area={area} envelope={waste.data} onOpenDropoff={() => navigation.navigate('Panduan')} />
+        </PartnerSection>
+      </Section>
+
+      <Section title="Resep untuk di rumah">
+        <PartnerSection envelope={recipes.data} loading={recipes.loading}
+          isEmpty={!(recipes.data && recipes.data.data && recipes.data.data.length)}>
+          <RecipeShowcase envelope={recipes.data} onOpen={() => navigation.navigate('Panduan')} />
         </PartnerSection>
       </Section>
 

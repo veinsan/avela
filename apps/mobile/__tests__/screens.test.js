@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import PartnerBadge from '../src/components/PartnerBadge';
-import { PartnersStrip, WasteCard } from '../src/components/PartnerCards';
+import { PartnersStrip, RecipeShowcase, WasteCard } from '../src/components/PartnerCards';
 import PartnerSection from '../src/components/PartnerSection';
 import { authorLine } from '../src/components/ReportParts';
 import { osmHours, validateReport } from '../src/utils/format';
@@ -192,6 +192,38 @@ test('the partner strip lists both partners with their status and opens guidance
   expect(screen.getByText('Avela menarik data dari kelompok lain lewat layanan integrasi. Data pribadi warga tidak dikirim.')).toBeTruthy();
   expect(screen.getByText('Terhubung')).toBeTruthy();
   expect(screen.getByText('Data contoh')).toBeTruthy();
-  fireEvent.press(screen.getByText('Veriqu'));
+  await fireEvent.press(screen.getByText('Veriqu'));
   expect(onOpen).toHaveBeenCalled();
+});
+
+const MENU = (id, name, average, servings = 2) => ({ id, name, description: 'Hangat.',
+  ratingSummary: { average, count: null }, recipe: { servings, ingredients: ['a', 'b', 'c'], steps: ['x'] } });
+
+test('the recipe showcase shows a card per recipe with rating, portions, and opens guidance', async () => {
+  const onOpen = jest.fn();
+  const envelope = ENV({ source: 'Veriqu', data: [MENU('1', 'Es Teh Leci', 4.8), MENU('2', 'Teh Tarik', null, null)] });
+  await render(<RecipeShowcase envelope={envelope} onOpen={onOpen} />);
+  expect(screen.getByText('Tinggal di rumah? Coba menu ini')).toBeTruthy();
+  expect(screen.getByText('Es Teh Leci')).toBeTruthy();
+  expect(screen.getByText('4,8 dari 5')).toBeTruthy();
+  expect(screen.getByText('2 porsi, 3 bahan')).toBeTruthy();
+  expect(screen.getByText('Belum ada nilai')).toBeTruthy();
+  expect(screen.getByText('3 bahan')).toBeTruthy(); // no servings given: only the ingredient count
+  await fireEvent.press(screen.getByLabelText('Es Teh Leci, 4,8 dari 5, lihat resep'));
+  await fireEvent.press(screen.getByText('Lihat semua resep'));
+  expect(onOpen).toHaveBeenCalledTimes(2);
+});
+
+test('the recipe showcase shows at most five recipes', async () => {
+  const data = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((n) => MENU(n, `Resep ${n}`, 4));
+  await render(<RecipeShowcase envelope={ENV({ source: 'Veriqu', data })} onOpen={() => {}} />);
+  expect(screen.getByText('Resep e')).toBeTruthy();
+  expect(screen.queryByText('Resep f')).toBeNull();
+});
+
+test('a Veriqu outage leaves one line instead of the recipe showcase', async () => {
+  const down = { source: 'Veriqu', freshness: 'unavailable', data: null };
+  await render(<PartnerSection envelope={down}><RecipeShowcase envelope={down} onOpen={() => {}} /></PartnerSection>);
+  expect(screen.getByText('Data mitra sedang tidak tersedia.')).toBeTruthy();
+  expect(screen.queryByText('Tinggal di rumah? Coba menu ini')).toBeNull();
 });

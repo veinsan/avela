@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Image, Linking, Pressable, View } from 'react-native';
 import { ChevronDown, ChevronUp, MapPin, Recycle, ShieldCheck, Star, Wifi } from 'lucide-react-native';
 
 import PartnerBadge from '../components/PartnerBadge';
@@ -31,6 +31,14 @@ export function DropoffSection({ area, waste, onPickArea }) {
           <Button label="Pilih wilayah" kind="tonal" onPress={onPickArea} />
         </>
       ) : (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <AppText color="textMuted" style={{ flex: 1 }}>
+              Pengolah yang melayani wilayah ini, dari mitra FlowGanic.
+            </AppText>
+            <Image source={require('../../assets/icons3d/sampah.png')} accessibilityIgnoresInvertColors
+              style={{ width: 56, height: 56 }} />
+          </View>
         <PartnerSection envelope={waste.data} loading={waste.loading} isEmpty={!processors.length}>
           <RowList>
             {processors.map((p) => (
@@ -45,6 +53,7 @@ export function DropoffSection({ area, waste, onPickArea }) {
             </AppText>
           ) : null}
         </PartnerSection>
+        </>
       )}
     </Section>
   );
@@ -95,9 +104,13 @@ export function RecipeSection({ recipes }) {
   return (
     <Section title="Resep untuk di rumah"
       action={<PartnerBadge source="Veriqu" envelope={recipes.data} loading={recipes.loading} />}>
-      <AppText color="textMuted">
-        Menu contoh dari mitra Veriqu untuk dibuat sendiri saat tinggal di dalam rumah. Bukan anjuran medis.
-      </AppText>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <AppText color="textMuted" style={{ flex: 1 }}>
+          Menu contoh dari mitra Veriqu untuk dibuat sendiri saat tinggal di dalam rumah. Bukan anjuran medis.
+        </AppText>
+        <Image source={require('../../assets/icons3d/resep.png')} accessibilityIgnoresInvertColors
+          style={{ width: 56, height: 56 }} />
+      </View>
       <PartnerSection envelope={recipes.data} loading={recipes.loading} isEmpty={!items.length}>
         {items.map((r) => <RecipeCard key={r.id} recipe={r} />)}
       </PartnerSection>
