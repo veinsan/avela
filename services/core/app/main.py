@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI
 from pydantic import BaseModel, Field
 
-from . import care, environment, errors, facilities, guidance, results, signal
+from . import care, docs, environment, errors, facilities, guidance, results, signal
 from .db import get_db, init_db
 from .errors import ApiError
 from .security import _secret, current_account, issue_token, verify_password
@@ -17,9 +17,25 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-# The class tunnel only forwards /api/* to the gateway, so docs live under /api too.
-app = FastAPI(title="Avela Core API", version="0.2.0", lifespan=lifespan,
-              docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json")
+# The class tunnel only forwards /api/* to the gateway, so docs live under /api too: Redoc at /api/docs
+# (docs.py), Swagger UI at /api/swagger for trying requests.
+TAGS = [
+    {"name": "Akun", "description": "Masuk dengan akun demo dan baca peran serta fasilitas akun dari token."},
+    {"name": "Laporan gejala", "description": "Warga membuat dan memantau laporan; petugas fasilitas mengklaim, "
+     "meminta informasi, menanggapi, dan menutupnya. Setiap perubahan status memakai `expectedVersion`."},
+    {"name": "Hasil pemeriksaan", "description": "Petugas menyusun dan menerbitkan hasil; hanya pemilik laporan "
+     "yang bisa membacanya."},
+    {"name": "Wilayah dan udara", "description": "Wilayah pilot, prakiraan PM2.5 terbaru, dan saran harian. "
+     "Rute `/public/...` untuk kelompok mitra memakai `X-API-Key`."},
+    {"name": "Sinyal kesehatan", "description": "Ringkasan laporan per wilayah untuk mitra. Hitungan kecil "
+     "disembunyikan agar tidak menunjuk ke satu orang."},
+    {"name": "Panduan", "description": "Isi panduan perlindungan diri saat udara memburuk."},
+    {"name": "Fasilitas", "description": "Direktori fasilitas kesehatan beserta layanan dan jadwalnya."},
+    {"name": "Sistem", "description": "Cek layanan hidup."},
+]
+
+app = FastAPI(title="Avela Core API", version="0.2.0", lifespan=lifespan, openapi_tags=TAGS,
+              docs_url="/api/swagger", redoc_url=None, openapi_url="/api/openapi.json")
 errors.install(app)
 api = APIRouter(prefix="/api/v1")
 
@@ -29,13 +45,13 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-@app.get("/health")
-@app.get("/api/health")
+@app.get("/health", include_in_schema=False)
+@app.get("/api/health", tags=["Sistem"])
 def health():
     return {"status": "ok"}
 
 
-@api.post("/auth/login")
+@api.post("/auth/login", tags=["Akun"])
 def login(body: LoginIn, db: sqlite3.Connection = Depends(get_db)):
     row = db.execute("SELECT id, password_hash FROM accounts WHERE username = ?", (body.username,)).fetchone()
     if row is None or not verify_password(body.password, row["password_hash"]):
@@ -43,16 +59,18 @@ def login(body: LoginIn, db: sqlite3.Connection = Depends(get_db)):
     return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
 
 
-@api.get("/me")
+@api.get("/me", tags=["Akun"])
 def me(account: dict = Depends(current_account)):
     return {"id": account["id"], "username": account["username"], "role": account["role"],
             "displayName": account["display_name"], "facilities": account["facilities"]}
 
 
-api.include_router(care.router)
-api.include_router(results.router)
-api.include_router(environment.router)
-api.include_router(signal.router)
-api.include_router(guidance.router)
-api.include_router(facilities.router)
+# Tags group the endpoints in the docs sidebar.
+api.include_router(care.router, tags=["Laporan gejala"])
+api.include_router(results.router, tags=["Hasil pemeriksaan"])
+api.include_router(environment.router, tags=["Wilayah dan udara"])
+api.include_router(signal.router, tags=["Sinyal kesehatan"])
+api.include_router(guidance.router, tags=["Panduan"])
+api.include_router(facilities.router, tags=["Fasilitas"])
 app.include_router(api)
+app.include_router(docs.router)

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avela API · Dokumentasi untuk aplikasi dan kelompok mitra</title>
+  <meta name="description" content="Dokumentasi Avela Core API: wilayah dan prakiraan PM2.5, laporan gejala, hasil pemeriksaan, dan data untuk kelompok mitra.">
+  <meta name="theme-color" content="#FFF8E5">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 160 160' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M47 83C45 72 47 60 53 51C60 43 70 38 82 38C93 38 104 44 110 54C116 63 117 75 113 86C97 99 83 83 69 81C60 79 53 80 47 83Z' fill='%23FFC23D'/%3E%3Cpath d='M24 92C45 92 49 79 66 80C85 81 89 96 109 92C120 90 128 85 136 79M43 116C59 106 69 105 83 112C96 119 109 121 122 113' stroke-width='10' stroke-linecap='round' stroke='%2316252D'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Tokens copied from the landing (apps/web/docs/styles.css), which mirrors docs/DESIGN.md. */
+    :root {
+      --bg: #FFFFFF; --surface: #F4F7F8; --mist: #E9F0F3; --divider: #DCE4E8; --text: #16252D; --muted: #52626B;
+      --accent: #FFC23D; --accent-pressed: #F2B01E; --wash: #FFF8E5; --soft: #FFF3CC; --warning: #8A4B00;
+      --ink: #16252D; --ink-deep: #0C171C; --on-ink: #FFFFFF; --on-ink-muted: #AEBCC3;
+      --display: "Bricolage Grotesque", system-ui, sans-serif; --body: "Onest", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --gutter: clamp(20px, 5vw, 48px); --max: 1160px; --r: 14px; --nav: 76px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: calc(var(--nav) + 12px); }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--body);
+      -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    ::selection { background: var(--soft); color: var(--ink); }
+    a { color: inherit; text-underline-offset: 3px; }
+    p { margin: 0; }
+    h1 { font: 600 clamp(44px, 6.4vw, 84px)/.98 var(--display); letter-spacing: -0.04em; margin: 0; text-wrap: balance; }
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 6px; }
+    .wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding-inline: var(--gutter); }
+    .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    * { scrollbar-color: #C9D3D8 transparent; scrollbar-width: thin; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 12px 24px;
+      border-radius: var(--r); border: 0; font: 600 16px/1.2 var(--body); text-decoration: none; cursor: pointer;
+      transition: background-color .15s; white-space: nowrap; }
+    .btn--sm { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+    .btn--lg { min-height: 58px; padding: 14px 28px; font-size: 17px; }
+    .btn--primary { background: var(--accent); color: var(--ink); }
+    .btn--primary:hover { background: var(--accent-pressed); }
+    .btn--dark { background: var(--ink); color: #fff; }
+    .btn--dark:hover { background: var(--ink-deep); }
+    .link-arrow { display: inline-flex; align-items: center; gap: 6px; font: 600 16px/1 var(--body); text-decoration: none;
+      padding: 14px 4px; border-bottom: 2px solid currentColor; transition: gap .15s; }
+    .link-arrow:hover { gap: 10px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+
+    /* Nav: the landing's bar, with API mitra as the current page */
+    .nav { position: sticky; top: 0; z-index: 50; background: rgba(255, 248, 229, .9); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--divider); }
+    .nav__inner { display: flex; align-items: center; gap: 28px; height: var(--nav); }
+    .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font: 700 22px/1 var(--display); letter-spacing: -0.03em; }
+    .brand svg { width: 34px; height: 34px; }
+    .nav__links { display: flex; gap: 32px; margin-left: 24px; margin-right: auto; }
+    .nav__links a { font: 500 15px/1 var(--body); text-decoration: none; padding: 10px 0; position: relative; }
+    .nav__links a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 4px; height: 2px; background: currentColor; transition: right .2s; }
+    .nav__links a:hover::after, .nav__links a[aria-current]::after { right: 0; }
+
+    /* Hero: wash, the sun behind bands of haze, and the code panel standing where the landing's phone stands */
+    .hero { position: relative; background: var(--wash); overflow: hidden; border-radius: 0 0 44px 44px; isolation: isolate; }
+    .hero__haze { position: absolute; inset: 0; z-index: -1; }
+    .hero__haze svg { width: 100%; height: 100%; display: block; }
+    .hero__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 40px; align-items: end; padding-top: 72px; }
+    .hero__text { display: grid; gap: 28px; justify-items: start; align-self: center; padding-bottom: 72px; }
+    .lead { font-size: 19px; line-height: 1.6; color: var(--muted); max-width: 540px; }
+    .lead code { font: 500 .84em/1 var(--mono); background: rgba(22, 37, 45, .07); padding: 3px 6px; border-radius: 6px; color: var(--ink); }
+    .stage { position: relative; align-self: end; justify-self: end; width: min(100%, 500px); display: grid; }
+    .term { position: relative; width: 100%; background: var(--ink); color: var(--on-ink);
+      border-radius: 28px 28px 0 0; padding: 22px 24px 30px; box-shadow: 0 30px 80px rgba(22, 37, 45, .25); }
+    .term__bar { font: 600 13px/1 var(--body); color: var(--on-ink-muted); margin-bottom: 20px; }
+    .term pre { margin: 0; font: 500 13.5px/1.75 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #fff; }
+    .term pre + pre { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .1); }
+    .term .c { color: var(--on-ink-muted); }
+    .term .k { color: var(--accent); }
+
+    /* Facts: one ruled strip, no boxes */
+    .facts { padding-block: 56px 8px; }
+    .facts dl { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+    .facts div { padding: 22px 24px 8px 0; display: grid; gap: 8px; align-content: start; }
+    .facts div + div { padding-left: 24px; border-left: 1px solid var(--divider); }
+    .facts dt { font: 600 15px/1.3 var(--body); }
+    .facts dd { margin: 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+    .facts code { font: 500 13px/1.5 var(--mono); color: var(--ink); background: var(--mist); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+
+    /* Redoc, restyled toward the landing: white page, hairlines, ink right panel, verbs as quiet colored text */
+    #endpoint { margin-top: 48px; border-top: 1px solid var(--divider); }
+    #endpoint .api-info { display: none; }
+    #endpoint .menu-content { border-right: 1px solid var(--divider); }
+    #endpoint .menu-content label { font-size: 15px; padding-block: 9px; }
+    #endpoint .menu-content label:hover { background: var(--surface); }
+    #endpoint .menu-content label.active { background: var(--wash); }
+    #endpoint .menu-content li[data-item-id^="tag/"] > label { font: 600 16px/1.3 var(--display); letter-spacing: -0.01em; }
+    #endpoint .operation-type { background: transparent !important; width: 3.4em; height: auto; margin: 0 6px 0 0;
+      padding: 0; font: 700 10.5px/1.6 var(--mono); text-align: left; letter-spacing: .02em; }
+    #endpoint .operation-type.get { color: #1F5F99; }
+    #endpoint .operation-type.post { color: #1E6B3A; }
+    #endpoint .operation-type.put, #endpoint .operation-type.patch { color: #8A4B00; }
+    #endpoint .operation-type.delete { color: #B3261E; }
+    #endpoint .search-input { font: 500 15px var(--body); border-bottom: 1px solid var(--divider); }
+    #endpoint .api-content h1 { font-size: clamp(30px, 3.2vw, 40px); letter-spacing: -0.03em; }
+    #endpoint .api-content h2 { font-size: 26px; letter-spacing: -0.02em; }
+    #endpoint .api-content h1, #endpoint .api-content h2 { text-wrap: balance; }
+    #endpoint table td, #endpoint table th { font-variant-numeric: tabular-nums; }
+    #endpoint [role="tabpanel"], #endpoint pre, #endpoint .redoc-json { border-radius: var(--r); }
+    #endpoint button { border-radius: 10px; font-family: var(--body); }
+    #endpoint a[href^="https://redocly.com"] { display: none; }
+    /* Section labels in sentence case, like the landing, instead of Redoc's tracked capitals */
+    #endpoint h5 { text-transform: none; letter-spacing: 0; font: 600 14px/1.4 var(--body); color: var(--muted); }
+    #endpoint h5::first-letter { text-transform: uppercase; }
+
+    .footer { border-top: 1px solid var(--divider); padding-block: 56px 32px; margin-top: 0; }
+    .footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; }
+    .footer__grid > div { display: grid; gap: 14px; align-content: start; }
+    .footer nav { display: grid; gap: 10px; align-content: start; font-size: 15px; }
+    .footer nav b { font-weight: 600; }
+    .footer nav a { text-decoration: none; color: var(--muted); }
+    .footer nav a:hover { color: var(--text); text-decoration: underline; }
+    .footer .brand svg { width: 30px; height: 30px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 14px; line-height: 1.5; }
+    .footer__note { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--divider); font-size: 13px; color: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) { .nav__links a::after, .link-arrow, .btn { transition: none; } }
+    @media (max-width: 1024px) {
+      .nav__links { gap: 22px; }
+      .hero__grid { grid-template-columns: 1fr; padding-top: 48px; }
+      .hero__text { padding-bottom: 8px; }
+      .stage { justify-self: center; }
+      .facts dl { grid-template-columns: repeat(2, 1fr); }
+      .facts div:nth-child(3) { padding-left: 0; border-left: 0; }
+      .facts div:nth-child(n+3) { border-top: 1px solid var(--divider); margin-top: 20px; }
+      .footer__grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      :root { --nav: 64px; }
+      body { font-size: 16px; }
+      .nav__inner { gap: 12px; }
+      .nav__links { display: none; }
+      .brand { margin-right: auto; }
+      .hero { border-radius: 0 0 32px 32px; }
+      .hero__haze svg { display: none; }
+      .stage { padding-top: 56px; }
+      .stage::before { content: ""; position: absolute; width: 280px; height: 280px; border-radius: 50%; background: var(--accent); left: 50%; top: 0; transform: translateX(-50%); }
+      .term { border-radius: 22px 22px 0 0; padding: 18px 18px 24px; }
+      .term pre { font-size: 12.5px; }
+      .facts dl { grid-template-columns: 1fr; }
+      .facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--divider); margin-top: 0; }
+      .facts div:nth-child(n+3) { margin-top: 0; }
+      .footer__grid > div:first-child { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="logo" viewBox="0 0 160 160" fill="none"><path d="M47 83C45.39 77.65 45.09 71.98 46.13 66.49C47.16 61 49.49 55.83 52.93 51.42C56.37 47.01 60.81 43.49 65.89 41.15C70.97 38.82 76.53 37.73 82.11 37.98C87.7 38.24 93.14 39.82 97.99 42.61C102.83 45.4 106.94 49.31 109.96 54.01C112.99 58.71 114.84 64.07 115.37 69.64C115.9 75.2 115.09 80.81 113 86C97 99 83 83 69 81C60 79 53 80 47 83Z" fill="#FFC23D"/><path d="M24 92C45 92 49 79 66 80C85 81 89 96 109 92C120 90 128 85 136 79" stroke-width="10" stroke-linecap="round" stroke="#16252D"/><path d="M43 116C59 106 69 105 83 112C96 119 109 121 122 113" stroke-width="10" stroke-linecap="round" stroke="#16252D"/></symbol>
+      <!-- Lucide icons (ISC), stroke 2 -->
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="nav">
+    <div class="wrap nav__inner">
+      <a class="brand" href="https://avela-mu.vercel.app/" aria-label="Avela, ke beranda"><svg aria-hidden="true"><use href="#logo"/></svg><span>Avela</span></a>
+      <nav class="nav__links" aria-label="Utama">
+        <a href="https://avela-mu.vercel.app/#fitur">Fitur</a>
+        <a href="https://avela-mu.vercel.app/#cara-kerja">Cara kerja</a>
+        <a href="https://avela-mu.vercel.app/#integrasi">Integrasi</a>
+        <a href="/api/docs" aria-current="page">API mitra</a>
+      </nav>
+      <a class="btn btn--dark btn--sm" href="/api/swagger">Coba di Swagger <svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__haze" aria-hidden="true">
+        <svg viewBox="0 0 1440 640" preserveAspectRatio="xMaxYMid slice">
+          <circle cx="1110" cy="250" r="230" fill="#FFC23D"/>
+          <rect x="780" y="222" width="700" height="32" rx="16" fill="#FFF8E5" opacity=".92"/>
+          <rect x="900" y="290" width="620" height="28" rx="14" fill="#FFF8E5" opacity=".92"/>
+          <rect x="720" y="352" width="760" height="26" rx="13" fill="#FFF8E5" opacity=".92"/>
+        </svg>
+      </div>
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <h1>Data asap dan laporan warga, lewat satu API.</h1>
+          <p class="lead">Prakiraan PM2.5 per wilayah, laporan gejala yang ditinjau petugas fasilitas, dan hasil pemeriksaan.
+            Wilayah dan saran harian bisa dibaca tanpa kunci. Data untuk kelompok mitra memakai <code>X-API-Key</code>.</p>
+          <div class="actions">
+            <a class="btn btn--primary btn--lg" href="#endpoint">Lihat endpoint <svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+            <a class="link-arrow" href="/api/openapi.json" download="avela-openapi.json">Unduh OpenAPI <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></a>
+          </div>
+        </div>
+        <div class="stage">
+        <div class="term" role="region" aria-label="Contoh permintaan dari terminal">
+          <p class="term__bar">Coba dari terminal</p>
+<pre><span class="c"># wilayah pilot, tanpa kunci</span>
+<span class="k">curl</span> https://avela.stei.fun/api/v1/areas</pre>
+<pre><span class="c"># prakiraan dan saran harian Pekanbaru</span>
+<span class="k">curl</span> https://avela.stei.fun/api/v1/areas/pekanbaru/advisory</pre>
+<pre><span class="c"># sinyal kesehatan untuk kelompok mitra</span>
+<span class="k">curl</span> -H "X-API-Key: &lt;kunci-kelompok&gt;" \
+https://avela.stei.fun/api/v1/public/areas/pekanbaru/health-signal</pre>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap facts" aria-label="Cara memakai API">
+      <dl>
+        <div><dt>Base URL</dt><dd><code>https://avela.stei.fun/api/v1</code></dd></div>
+        <div><dt>Aplikasi</dt><dd>Token Bearer dari <code>POST /auth/login</code>, dikirim di header <code>Authorization</code>.</dd></div>
+        <div><dt>Kelompok mitra</dt><dd>Header <code>X-API-Key</code>. Satu kunci per kelompok, diminta ke tim Avela.</dd></div>
+        <div><dt>Galat</dt><dd>Selalu <code>{"error": {code, message, requestId, retryable}}</code>.</dd></div>
+      </dl>
+    </section>
+
+    <section id="endpoint" aria-label="Daftar endpoint">
+      <redoc spec-url="/api/openapi.json" scroll-y-offset="header.nav" expand-responses="200,201"
+        required-props-first="true" sort-tags-alphabetically="false" native-scrollbars="true"></redoc>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__grid">
+      <div>
+        <a class="brand" href="https://avela-mu.vercel.app/"><svg aria-hidden="true"><use href="#logo"/></svg><span>Avela</span></a>
+        <p class="muted small">Pendamping warga di wilayah kabut asap.<br>Mishael Gilland (18224005) dan Riantama Putra (18224061).</p>
+      </div>
+      <nav aria-label="Produk"><b>Produk</b><a href="https://avela-mu.vercel.app/#fitur">Fitur</a><a href="https://avela-mu.vercel.app/#cara-kerja">Cara kerja</a><a href="https://avela-mu.vercel.app/#integrasi">Integrasi</a></nav>
+      <nav aria-label="Pengembang"><b>Pengembang</b><a href="https://github.com/veinsan/avela" target="_blank" rel="noopener">GitHub</a><a href="/api/swagger">Swagger UI</a><a href="/api/openapi.json">OpenAPI JSON</a></nav>
+      <nav aria-label="Mitra"><b>Mitra</b><a href="https://github.com/tepchu/FlowGanic" target="_blank" rel="noopener">FlowGanic</a><a href="https://github.com/nafhansa/Veriqu" target="_blank" rel="noopener">Veriqu</a></nav>
+    </div>
+    <p class="wrap footer__note">Tugas Besar II3160 TST × II3140 PAWM, Institut Teknologi Bandung, 2026. Semua akun dan kasus adalah data sintetis. Avela tidak mendiagnosis dan bukan layanan klinis.</p>
+  </footer>
+
+  <script>document.querySelector("redoc").setAttribute("theme", JSON.stringify(__THEME__));</script>
+  <script src="__REDOC_JS__"></script>
+</body>
+</html>

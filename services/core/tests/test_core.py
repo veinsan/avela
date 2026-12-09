@@ -117,3 +117,11 @@ def test_cancel_only_before_review(client, auth):
     rid2 = submit(client, w1, key="key-00000002").json()["id"]
     client.post(f"/api/v1/staff/reports/{rid2}/claim", json={"expectedVersion": 1}, headers=auth("petugas1"))
     assert client.post(f"/api/v1/reports/{rid2}/cancel", json={"expectedVersion": 2}, headers=w1).status_code == 409
+
+
+def test_docs_pages(client):
+    page = client.get("/api/docs")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert '<redoc spec-url="/api/openapi.json"' in page.text and "#FFF8E5" in page.text
+    assert client.get("/api/swagger").status_code == 200
+    assert "/api/docs" not in client.get("/api/openapi.json").json()["paths"]

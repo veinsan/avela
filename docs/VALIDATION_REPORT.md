@@ -22,7 +22,7 @@ The owner's `anti-vibecode-slop` checklist was applied to the repository in revi
 
 | Severity | Finding | Fix |
 | --- | --- | --- |
-| Blocker | The gateway sent no security headers | `infra/stb/nginx.conf` adds Content-Security-Policy (strict for the JSON API, wider only for Swagger UI at `/api/docs`), Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, and Referrer-Policy on every answer, including 429 |
+| Blocker | The gateway sent no security headers | `infra/stb/nginx.conf` adds Content-Security-Policy (strict for the JSON API, wider only for the doc pages at `/api/docs` and `/api/swagger`), Strict-Transport-Security, X-Content-Type-Options, X-Frame-Options, and Referrer-Policy on every answer, including 429 |
 | Minor | Missing values were shown as a bare em dash | Shown in words ("tidak ada data", "waktu tidak diketahui"); Beranda says "Belum ada nilai untuk jam ini"; DESIGN's rule changed |
 | Minor | Five `.catch(() => {})` handlers swallowed storage and marker errors | `logFailure(context, error)` in `apps/mobile/src/utils/log.js` logs what was being done (development builds) and keeps the quiet fallback |
 | Minor | A symbol character in front of the simulation label | Removed; the label is plain text |
