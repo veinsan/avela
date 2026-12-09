@@ -1,7 +1,7 @@
 // Notifications context (DDD paper): in-app update markers derived from report and result changes (FR-17).
 // No push service: the app compares each item's last change with the last time Laporan was opened.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '../utils/secureStore';
 
 import { useAuth } from './AuthContext';
 import { listReports, listResults } from '../services/ApiService';

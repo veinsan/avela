@@ -3,7 +3,7 @@ from test_core import REPORT, submit
 
 def test_directory_lists_facilities_by_area(client):  # T-25 (API)
     everything = client.get("/api/v1/facilities").json()["items"]
-    assert {f["id"] for f in everything} == {"demo-facility-001", "demo-facility-002"}
+    assert {f["id"] for f in everything} == {"demo-facility-001", "demo-facility-002", "demo-facility-003"}
     pekanbaru = client.get("/api/v1/facilities?areaId=pekanbaru").json()["items"]
     assert [f["id"] for f in pekanbaru] == ["demo-facility-001"]
     f = pekanbaru[0]

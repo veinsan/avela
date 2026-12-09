@@ -40,7 +40,7 @@ def test_live_veriqu_asks_for_the_district_and_is_not_labelled_mock(monkeypatch)
     monkeypatch.setenv("VERIQU_BASE_URL", "https://veriqu.test/api/")
     monkeypatch.setattr(upstream, "request_json", lambda url, **_: seen.append(url) or {"items": [CAFE]})
     out = veriqu.cafes("bandung")
-    assert seen == ["https://veriqu.test/api/cafes?perPage=10&sort=name&filter=area%3D%27Coblong%27"]
+    assert seen == ["https://veriqu.test/api/cafes?perPage=5&sort=-opening_hours,name&filter=area%3D%27Coblong%27"]
     assert out["isMock"] is False and out["data"][0]["name"] == "Bright Cafe" and out["data"][0]["wifi"] is True
 
 
@@ -93,3 +93,8 @@ def test_waste_outside_the_mapping_is_unavailable():
 
 def test_health_reports_push_off_without_a_key():
     assert TestClient(app).get("/health").json()["snapshotPush"] == "off"
+
+
+def test_cors_is_off_unless_configured():
+    r = TestClient(app).get("/health", headers={"Origin": "http://localhost:8081"})
+    assert "access-control-allow-origin" not in r.headers

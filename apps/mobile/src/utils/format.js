@@ -123,3 +123,14 @@ export function distanceLabel(km) {
   if (km < 1) return `${Math.round((km * 1000) / 50) * 50} m`;
   return `${km.toFixed(1).replace('.', ',')} km`;
 }
+
+// OpenStreetMap opening_hours ("Mo-Su 10:30-21:30") in Indonesian. Anything unusual stays as written rather than guessed.
+const OSM_DAYS = { Mo: 'Sen', Tu: 'Sel', We: 'Rab', Th: 'Kam', Fr: 'Jum', Sa: 'Sab', Su: 'Min', PH: 'libur nasional' };
+export function osmHours(text) {
+  return text
+    .replace(/\bMo-Su\b/g, 'Setiap hari')
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g, (d) => OSM_DAYS[d])
+    .replace(/(\d{2}):(\d{2})/g, '$1.$2')
+    .replace(/,(?=\S)/g, ', ')
+    .replace(/;\s*/g, '; ');
+}

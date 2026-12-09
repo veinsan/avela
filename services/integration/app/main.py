@@ -5,6 +5,7 @@ import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from . import flowganic, openmeteo, veriqu
 
@@ -29,6 +30,10 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Avela Integration Service", version="0.2.0", lifespan=lifespan)
+# Off unless set: only the Expo web build in development needs CORS; the phone app does not send Origin.
+if os.environ.get("AVELA_CORS_ORIGINS"):
+    app.add_middleware(CORSMiddleware, allow_origins=os.environ["AVELA_CORS_ORIGINS"].split(","),
+                       allow_methods=["*"], allow_headers=["*"])
 
 
 @app.get("/health")

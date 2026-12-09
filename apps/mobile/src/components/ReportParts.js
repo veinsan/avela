@@ -6,6 +6,12 @@ import { AppText, Panel } from './ui';
 import { COURSES, EVENT_KINDS, ROLES, dispositionLabel, formatTime, pm25, stateLabel } from '../utils/format';
 import { colors, spacing } from '../theme';
 
+// "Warga Fiktif Satu" already says its role; the label is added only when the name does not start with it.
+export function authorLine(role, name) {
+  const label = ROLES[role] || role;
+  return name && name.startsWith(label) ? name : `${label} ${name}`;
+}
+
 export const latestEvent = (report, kind) => [...(report.events || [])].reverse().find((e) => e.kind === kind);
 
 // Context for the reviewer, never a verdict: no warning or danger colors (DESIGN, Exposure Context).
@@ -86,7 +92,7 @@ export function Timeline({ report }) {
               <AppText variant="bodyStrong">{EVENT_KINDS[e.kind] || e.kind}</AppText>
               {e.text ? <AppText>{e.text}</AppText> : null}
               <AppText variant="caption" color="textMuted">
-                {ROLES[e.authorRole] || e.authorRole} {e.authorName}, {formatTime(e.createdAt)}
+                {authorLine(e.authorRole, e.authorName)}, {formatTime(e.createdAt)}
               </AppText>
             </View>
           </View>

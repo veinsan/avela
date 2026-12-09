@@ -65,7 +65,7 @@ function CategoryChip({ label }) {
     <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
       backgroundColor: colors[bg], borderRadius: rounded.pill, paddingHorizontal: spacing.md, paddingVertical: 6 }}>
       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors[fg] }} />
-      <AppText variant="label" color={bg === 'selected' ? 'onSelected' : 'text'}>{label}, mengacu ISPU</AppText>
+      <AppText variant="label" color={bg === 'selected' ? 'onSelected' : 'text'}>{label}, rata-rata 24 jam</AppText>
     </View>
   );
 }
@@ -139,7 +139,7 @@ function ForecastStrip({ points }) {
     </View>
     {/* One-line legend: the highlighted hour, missing hours when there are any, and the highest value. */}
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.lg, rowGap: spacing.xs }}>
-      <Swatch color="accent" label="Jam terdekat" />
+      <Swatch color="accent" label="Jam berikutnya" />
       {points.some((p) => p.value === null) ? <Swatch dashed label="Tidak ada data" /> : null}
       <AppText variant="caption" color="textMuted">
         {peak ? `Tertinggi ${pm25(peak.value)} pukul ${formatTime(peak.validAt, { withDate: false })}` : 'Belum ada nilai'}
@@ -413,8 +413,10 @@ export default function HomeScreen({ navigation }) {
               </View>
             );
           })}
-          {wasteItems.length && waste.data.data.period ? (
-            <AppText variant="caption" color="textMuted">Periode {waste.data.data.period}</AppText>
+          {wasteItems.length ? (
+            <AppText variant="caption" color="textMuted">
+              {waste.data.data.period ? `Periode ${waste.data.data.period}` : 'Total yang sudah dikonfirmasi pengolah'}
+            </AppText>
           ) : null}
         </PartnerSection>
       </Section>

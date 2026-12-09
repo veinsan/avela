@@ -1,6 +1,6 @@
 // The resident picks a pilot area from a list; the app never asks for location (D-25).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '../utils/secureStore';
 
 import { logFailure } from '../utils/log';
 

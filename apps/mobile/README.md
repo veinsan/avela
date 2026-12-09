@@ -28,6 +28,7 @@ To use services running on the laptop, start them with `--host 0.0.0.0` and run,
 | `warga1`, `warga2` | Resident | - |
 | `petugas1` | Staff | Puskesmas Simulasi Avela A, Pekanbaru |
 | `petugas2` | Staff | Klinik Simulasi Avela B, Palangka Raya |
+| `petugas3` | Staff | Puskesmas Simulasi Avela C, Bandung |
 
 The password is the `AVELA_DEMO_PASSWORD` set on the core; it is given with the submission, not stored here.
 

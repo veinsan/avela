@@ -42,7 +42,7 @@ run('ApiService against a live core', () => {
   test('resident report, staff review, and result delivery end to end', async () => {
     await as('warga1');
     const areas = await Api.listAreas();
-    expect(areas.items.map((a) => a.id).sort()).toEqual(['palangka-raya', 'pekanbaru']);
+    expect(areas.items.map((a) => a.id).sort()).toEqual(['bandung', 'palangka-raya', 'pekanbaru']);
     const advisory = await Api.getAdvisory('pekanbaru');
     expect(['fresh', 'stale', 'unavailable']).toContain(advisory.freshness);
     const facilities = await Api.listFacilities('pekanbaru');

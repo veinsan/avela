@@ -84,7 +84,7 @@ A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope 
 | `GET /public/guidance` | `X-API-Key` with `guidance:read` | Guidance for peer groups |
 | `PUT /internal/areas/{areaId}/snapshot` | `X-API-Key` with `snapshots:write` | Integration service pushes a snapshot |
 
-Area IDs: `pekanbaru`, `palangka-raya`. Full request and response schemas are in Swagger UI.
+Area IDs: `pekanbaru`, `palangka-raya`, `bandung`. Full request and response schemas are at `/api/docs`.
 
 ## Example Requests
 

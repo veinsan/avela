@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import PartnerSection from '../src/components/PartnerSection';
+import { authorLine } from '../src/components/ReportParts';
+import { osmHours, validateReport } from '../src/utils/format';
 import { AppText, TextField } from '../src/components/ui';
 import EmergencyScreen from '../src/screens/EmergencyScreen';
 import { todayHours, todayIndex } from '../src/screens/FacilitiesScreen';
@@ -86,4 +88,19 @@ test('a password field starts hidden and can be revealed', async () => {
   await fireEvent.press(screen.getByLabelText('Tampilkan kata sandi'));
   expect(screen.getByLabelText('Kata sandi').props.secureTextEntry).toBe(false);
   expect(screen.getByLabelText('Sembunyikan kata sandi')).toBeTruthy();
+});
+
+test('the timeline does not repeat a role the name already carries', () => {
+  expect(authorLine('resident', 'Warga Fiktif Satu')).toBe('Warga Fiktif Satu');
+  expect(authorLine('staff', 'Dewi')).toBe('Petugas Dewi');
+});
+
+test('OpenStreetMap opening hours read in Indonesian', () => {
+  expect(osmHours('Mo-Su 10:30-21:30')).toBe('Setiap hari 10.30-21.30');
+  expect(osmHours('Mo-Su,PH 07:00-22:00')).toBe('Setiap hari, libur nasional 07.00-22.00');
+  expect(osmHours('Mo-Fr 08:00-17:00; Sa 09:00-12:00')).toBe('Sen-Jum 08.00-17.00; Sab 09.00-12.00');
+});
+
+test('a report without a facility is still refused', () => {
+  expect(validateReport({ areaId: 'bandung', facilityId: null }).facilityId).toBe('Pilih fasilitas tujuan.');
 });
