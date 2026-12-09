@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avela · Baca asap di wilayahmu, lapor gejala dari rumah</title>
+  <meta name="description" content="Avela membantu warga di daerah kabut asap membaca prakiraan PM2.5 per jam, mengirim keluhan dari rumah, dan menerima tanggapan petugas yang tercatat jelas.">
+  <meta name="theme-color" content="#FFF8E5">
+  <meta property="og:title" content="Avela · Pendamping warga di wilayah kabut asap">
+  <meta property="og:description" content="Prakiraan PM2.5 per jam, laporan gejala dari rumah, dan tanggapan petugas yang tercatat.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add("js");if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("anim");</script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Lucide icons (ISC), stroke 2 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip" href="#utama">Lewati ke isi</a>
+
+  <header class="nav" id="atas">
+    <div class="progress" aria-hidden="true"></div>
+    <div class="wrap nav__inner">
+      <a class="brand" href="#atas" aria-label="Avela, ke atas">
+        <img src="/assets/logo.svg" alt="" width="34" height="34"><span>Avela</span>
+      </a>
+      <nav class="nav__links" id="menu" aria-label="Utama">
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-kerja">Cara kerja</a>
+        <a href="#integrasi">Integrasi</a>
+        <a href="https://avela.stei.fun/api/docs" target="_blank" rel="noopener">API mitra</a>
+        <a class="nav__apk-m btn btn--primary" data-apk href="#unduh">Unduh APK <svg class="ic"><use href="#i-download"/></svg></a>
+      </nav>
+      <a class="btn btn--primary btn--sm nav__apk" data-apk href="#unduh">Unduh APK <svg class="ic"><use href="#i-download"/></svg></a>
+      <button class="nav__toggle" type="button" aria-controls="menu" aria-expanded="false" aria-label="Buka menu">
+        <svg class="ic ic--lg"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="utama">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__haze" aria-hidden="true">
+        <svg viewBox="0 0 1440 760" preserveAspectRatio="xMaxYMid slice">
+          <circle cx="1090" cy="330" r="250" fill="#FFC23D"/>
+          <rect x="760" y="300" width="700" height="34" rx="17" fill="#FFF8E5" opacity=".92"/>
+          <rect x="880" y="372" width="620" height="30" rx="15" fill="#FFF8E5" opacity=".92"/>
+          <rect x="700" y="438" width="760" height="28" rx="14" fill="#FFF8E5" opacity=".92"/>
+        </svg>
+      </div>
+      <div class="wrap hero__grid">
+        <div class="hero__text">
+          <p class="kicker" data-hero>Tugas Besar TST × PWAM · ITB 2026</p>
+          <h1>Baca asap<br>di wilayahmu.<br><em>Lapor gejala dari rumah.</em></h1>
+          <p class="lead" data-hero>Avela membantu warga di daerah kabut asap membaca prakiraan PM2.5 per jam, mengirim keluhan tanpa harus keluar menembus asap, dan menerima tanggapan petugas yang tercatat jelas.</p>
+          <div class="actions" data-hero>
+            <a class="btn btn--primary btn--lg" data-apk href="#unduh">Unduh APK Android <svg class="ic"><use href="#i-download"/></svg></a>
+            <a class="link-arrow" href="https://avela.stei.fun/api/docs" target="_blank" rel="noopener">Dokumentasi API <svg class="ic"><use href="#i-arrow-up-right"/></svg></a>
+          </div>
+          <p class="areas" data-hero><svg class="ic"><use href="#i-pin"/></svg>Pekanbaru · Palangka Raya · Bandung-Coblong (baru)</p>
+        </div>
+
+        <div class="stage" aria-label="Contoh layar Beranda aplikasi Avela">
+          <div class="phone">
+            <div class="phone__screen">
+              <div class="phone__status"><span>18.00</span><span aria-hidden="true">●● ▮</span></div>
+              <p class="phone__area"><svg class="ic"><use href="#i-pin"/></svg>Pekanbaru</p>
+              <div class="aq">
+                <p class="aq__label">PM2.5 pukul 18.00, prakiraan model</p>
+                <p class="aq__value">38,2 <small>µg/m³</small></p>
+                <span class="aq__cat"><i></i>Sedang, mengacu ISPU</span>
+                <div class="aq__bars" aria-label="Prakiraan PM2.5 pukul 18 sampai 23">
+                  <div style="--h:.42" class="now"><span>18</span></div>
+                  <div style="--h:.62"><span>19</span></div>
+                  <div style="--h:.8"><span>20</span></div>
+                  <div style="--h:.68"><span>21</span></div>
+                  <div style="--h:.55"><span>22</span></div>
+                  <div style="--h:.45"><span>23</span></div>
+                </div>
+              </div>
+              <span class="phone__cta">Kirim laporan gejala</span>
+              <div class="phone__report">
+                <svg class="ic"><use href="#i-check"/></svg>
+                <div><b>Laporan #A-0142</b><small>Ditanggapi petugas · 12 mnt lalu</small></div>
+              </div>
+              <div class="phone__report phone__report--sos">
+                <svg class="ic"><use href="#i-phone"/></svg>
+                <div><b>Darurat 119 · 112</b><small>Bisa dibuka tanpa internet</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Angka -->
+    <section class="facts wrap" aria-label="Angka ringkas">
+      <dl>
+        <div><dd data-count="3">3</dd><dt>wilayah: Pekanbaru, Palangka Raya, Bandung-Coblong</dt></div>
+        <div><dd data-count="6">6</dd><dt>jalur API antar tiga kelompok</dt></div>
+        <div><dd>119<span>·</span>112</dd><dt>nomor darurat, tetap terbuka saat offline</dt></div>
+        <div><dd>0</dd><dt>data pribadi warga yang dikirim ke mitra</dt></div>
+      </dl>
+    </section>
+
+    <!-- Masalah -->
+    <section class="problem wrap reveal">
+      <p class="eyebrow">Masalah yang kami jawab</p>
+      <h2>Angka kualitas udara saja tidak memberi langkah berikutnya.</h2>
+      <div class="problem__cols">
+        <p>Saat musim asap, warga melihat angka PM2.5 tanpa tahu harus berbuat apa. Ketika gejala muncul, mereka memutuskan sendiri apakah perlu menembus asap ke klinik.</p>
+        <p>Avela membiarkan warga mengirim laporan lebih dulu, memperlihatkan kondisi asap sejak gejala mulai kepada petugas, dan memberi tahu dengan jujur apakah laporan sudah ditinjau.</p>
+      </div>
+    </section>
+
+    <!-- Fitur -->
+    <section class="features wrap" id="fitur">
+      <div class="features__head reveal">
+        <p class="eyebrow">Fitur</p>
+        <h2>Satu aplikasi untuk warga dan petugas.</h2>
+        <p class="muted">Warga dan petugas memakai APK yang sama. Peran saat masuk yang menentukan tab yang terlihat.</p>
+      </div>
+      <ol class="flist">
+        <li class="reveal"><img src="/assets/icons/wilayah.png" alt="" width="56" height="56"><h3>Prakiraan asap per jam</h3><p>PM2.5 per jam untuk wilayahmu, lengkap dengan sumber, umur data, dan kategori acuan ISPU.</p></li>
+        <li class="reveal"><img src="/assets/icons/laporan.png" alt="" width="56" height="56"><h3>Lapor gejala dari rumah</h3><p>Laporan terkirim sekali meski dicoba ulang, dan menyimpan paparan PM2.5 sejak gejala mulai.</p></li>
+        <li class="reveal"><img src="/assets/icons/hasil.png" alt="" width="56" height="56"><h3>Tanggapan yang tercatat</h3><p>Pantau status dan linimasa laporan, jawab pertanyaan petugas, lihat penanda saat ada pembaruan.</p></li>
+        <li class="reveal"><img src="/assets/icons/masker.png" alt="" width="56" height="56"><h3>Panduan perlindungan</h3><p>Rujukan Kementerian Kesehatan untuk melindungi diri saat udara memburuk.</p></li>
+        <li class="reveal"><img src="/assets/icons/fasilitas.png" alt="" width="56" height="56"><h3>Direktori fasilitas</h3><p>Layanan dan jadwal buka fasilitas kesehatan (simulasi) di sekitar wilayahmu.</p></li>
+        <li class="reveal"><img src="/assets/icons/telepon.png" alt="" width="56" height="56"><h3>Darurat 119 dan 112</h3><p>Layar darurat bisa dibuka tanpa masuk akun dan tanpa koneksi internet.</p></li>
+      </ol>
+    </section>
+
+    <!-- Cara kerja -->
+    <section class="how" id="cara-kerja">
+      <div class="wrap">
+        <div class="reveal how__head">
+          <p class="eyebrow">Cara kerja</p>
+          <h2>Tiga langkah, tanpa keluar rumah.</h2>
+        </div>
+        <ol class="how__steps">
+          <li class="reveal"><span class="num">1</span><h3>Pilih wilayah</h3><p>Tanpa izin lokasi. Pilih Pekanbaru, Palangka Raya, atau Bandung-Coblong dari daftar.</p></li>
+          <li class="reveal"><span class="num">2</span><h3>Baca kondisi dan panduan</h3><p>Lihat PM2.5 jam ini, prakiraan beberapa jam ke depan, dan langkah perlindungan yang sesuai.</p></li>
+          <li class="reveal"><span class="num">3</span><h3>Lapor dan pantau tanggapan</h3><p>Kirim keluhan, jawab pertanyaan petugas, dan terima hasil pemeriksaan bila sudah terbit.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Integrasi -->
+    <section class="integ" id="integrasi">
+      <div class="wrap">
+        <div class="integ__top">
+          <div class="integ__copy reveal">
+            <p class="eyebrow eyebrow--light">Integrasi · Kecamatan Coblong</p>
+            <h2>Satu kecamatan, tiga sistem yang saling memakai.</h2>
+            <p>Avela menambah area Bandung-Coblong sebagai titik temu dengan FlowGanic dan Veriqu. Dasbor area menampilkan kafe dan pengolahan ampas kopi di sekitarmu, langsung dari API kelompok mitra.</p>
+            <p class="integ__note">6 jalur API: tiap kelompok memakai dua kelompok lainnya.</p>
+          </div>
+          <figure class="net reveal">
+            <svg viewBox="0 0 560 400" role="img" aria-label="Avela, FlowGanic, dan Veriqu saling memanggil API satu sama lain, enam panah">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#FFC23D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+              </defs>
+              <g stroke="#FFC23D" stroke-width="1.8" fill="none" stroke-linecap="round">
+                <path d="M236.4 109.0L117.0 274.5" marker-end="url(#ah)"/>
+                <path d="M131.6 285.0L251.0 119.5" marker-end="url(#ah)"/>
+                <path d="M168 339L392 339" marker-end="url(#ah)"/>
+                <path d="M392 321L168 321" marker-end="url(#ah)"/>
+                <path d="M443.0 274.5L323.6 109.0" marker-end="url(#ah)"/>
+                <path d="M309.0 119.5L428.4 285.0" marker-end="url(#ah)"/>
+              </g>
+              <g font-family="Onest, system-ui, sans-serif" text-anchor="middle">
+                <rect x="210" y="38" width="140" height="54" rx="27" fill="#FFC23D"/>
+                <text x="280" y="62" font-size="15" font-weight="600" fill="#16252D">Avela</text>
+                <text x="280" y="80" font-size="11" fill="#16252D">udara &amp; laporan</text>
+                <rect x="18" y="304" width="140" height="54" rx="27" fill="#fff"/>
+                <text x="88" y="328" font-size="15" font-weight="600" fill="#16252D">FlowGanic</text>
+                <text x="88" y="346" font-size="11" fill="#52626B">sampah &amp; kompos</text>
+                <rect x="402" y="304" width="140" height="54" rx="27" fill="#fff"/>
+                <text x="472" y="328" font-size="15" font-weight="600" fill="#16252D">Veriqu</text>
+                <text x="472" y="346" font-size="11" fill="#52626B">kafe &amp; ulasan</text>
+              </g>
+            </svg>
+          </figure>
+        </div>
+
+        <div class="partners">
+          <article class="partner reveal">
+            <p class="partner__src">Data dari Veriqu</p>
+            <h3>Skor ampas kopi kafe</h3>
+            <p>Kafe di Coblong diberi skor dari volume ampas kopi dan apakah ampasnya sudah diolah, supaya warga tahu kafe mana yang ikut mengurangi sampah.</p>
+            <p class="big"><b data-count="55">55</b><span>kafe terdata di Coblong</span></p>
+            <code>GET /cafes?filter=area='Coblong'</code>
+          </article>
+          <article class="partner reveal">
+            <p class="partner__src">Data dari FlowGanic</p>
+            <h3>Serapan kompos RW</h3>
+            <p>Berapa kilogram sampah organik RW 05 Lebak Siliwangi yang terkelola bulan ini, per jenis, dibanding kapasitas pengolah.</p>
+            <p class="big"><b data-count="420">420</b><span>kg organik terkelola</span></p>
+            <code>GET /rekap?wilayah_id=rw05-lebak-siliwangi</code>
+          </article>
+        </div>
+
+        <div class="resil reveal">
+          <div class="resil__copy">
+            <h3>API mitra mati? Avela tetap jalan.</h3>
+            <p>Timeout 10 detik, data terakhir disimpan dan diberi label "Data tersimpan", dan bila tidak ada cache muncul pesan "Data mitra sedang tidak tersedia". Fitur lain tidak ikut berhenti.</p>
+          </div>
+          <ol class="resil__states" aria-label="Tiga kondisi data mitra">
+            <li><span class="st st--ok"></span><b>Segar</b><small>Data dari mitra, diambil beberapa menit lalu</small></li>
+            <li><span class="st st--stale"></span><b>Data tersimpan</b><small>Mitra tidak menjawab, data terakhir ditampilkan</small></li>
+            <li><span class="st st--off"></span><b>Tidak tersedia</b><small>Satu baris pesan, sisa layar tetap berfungsi</small></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta" id="unduh">
+      <div class="wrap cta__inner">
+        <div class="cta__text reveal">
+          <h2>Siap membaca asap di wilayahmu?</h2>
+          <p>Unduh APK Avela dan coba dengan akun uji. Semua akun, petugas, dan fasilitas dalam aplikasi adalah simulasi tugas kuliah.</p>
+          <div class="actions">
+            <a class="btn btn--dark btn--lg" data-apk href="#unduh">Unduh APK Android <svg class="ic"><use href="#i-download"/></svg></a>
+            <a class="link-arrow" href="https://avela.stei.fun/api/docs" target="_blank" rel="noopener">Baca dokumentasi API <svg class="ic"><use href="#i-arrow-up-right"/></svg></a>
+          </div>
+        </div>
+        <img class="cta__art" src="/assets/jendela.svg" alt="" width="480" height="360">
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer__grid">
+      <div>
+        <a class="brand" href="#atas"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>Avela</span></a>
+        <p class="muted small">Pendamping warga di wilayah kabut asap.<br>Mishael Gilland (18224005) dan Riantama Putra (18224061).</p>
+      </div>
+      <nav aria-label="Produk"><b>Produk</b><a href="#fitur">Fitur</a><a href="#cara-kerja">Cara kerja</a><a href="#integrasi">Integrasi</a></nav>
+      <nav aria-label="Pengembang"><b>Pengembang</b><a href="https://github.com/veinsan/avela" target="_blank" rel="noopener">GitHub</a><a href="https://avela.stei.fun/api/docs" target="_blank" rel="noopener">API docs</a><a data-apk href="#unduh">Unduh APK</a></nav>
+      <nav aria-label="Mitra"><b>Mitra</b><a href="https://github.com/tepchu/FlowGanic" target="_blank" rel="noopener">FlowGanic</a><a href="https://github.com/nafhansa/Veriqu" target="_blank" rel="noopener">Veriqu</a></nav>
+    </div>
+    <p class="wrap footer__note">Tugas Besar II3160 TST × II3140 PAWM, Institut Teknologi Bandung, 2026. Avela tidak mendiagnosis dan bukan layanan klinis.</p>
+  </footer>
+
+  <script src="/assets/vendor/gsap.min.js" defer></script>
+  <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/assets/vendor/lenis.min.js" defer></script>
+  <script src="/assets/vendor/motion.js" defer></script>
+  <script src="/main.js" defer></script>
+</body>
+</html>
