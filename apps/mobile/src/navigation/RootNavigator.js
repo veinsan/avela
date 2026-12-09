@@ -63,8 +63,10 @@ const STACK_SCREENS = {
 
 // Every data route of the core needs a sign-in token, so a signed-out session sees only sign-in and the
 // emergency numbers, which ship inside the app and work offline.
+// Masuk is left out once signed in: a route that disappears makes React Navigation move to Tabs, while a route
+// present in both lists would keep the sign-in screen on top after switching accounts.
 export function stackScreensFor(signedIn) {
-  return signedIn ? ['Tabs', ...Object.keys(STACK_SCREENS)] : ['Masuk', 'Darurat'];
+  return signedIn ? ['Tabs', ...Object.keys(STACK_SCREENS).filter((n) => n !== 'Masuk')] : ['Masuk', 'Darurat'];
 }
 
 const emergency = () => <EmergencyButton />;

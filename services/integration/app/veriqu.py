@@ -1,7 +1,8 @@
 """Anticorruption layer for Veriqu's cafe directory (OpenStreetMap data for Kota Bandung) (D-41).
 
 Avela shows the cafes in the kecamatan its area maps to, as indoor places to wait while the air is smoky. The
-endpoint is public, so no key is needed. With VERIQU_BASE_URL empty the adapter reads a fixture in Veriqu's own
+endpoint is public today; when VERIQU_API_KEY is set every call sends it as X-API-Key, so Veriqu can lock its routes
+without a code change here. With VERIQU_BASE_URL empty the adapter reads a fixture in Veriqu's own
 shape and every answer says isMock (D-35).
 
 The same module also adapts Veriqu's menu as home recipes (`recipes()`): non-coffee drinks that carry a recipe, shown in
@@ -21,6 +22,11 @@ AREA_DISTRICTS = {"bandung": "Coblong"}
 LIMIT = 5
 
 
+def _auth() -> dict | None:
+    key = os.environ.get("VERIQU_API_KEY")
+    return {"X-API-Key": key} if key else None
+
+
 def translate(item: dict) -> dict:
     """Veriqu's cafe to Avela's indoor place. Raises KeyError when the shape is not the documented one."""
     return {"id": item["id"], "name": item["name"], "address": item["address"] or None,
@@ -32,7 +38,8 @@ def fetch(district: str) -> list[dict]:
     base = os.environ.get("VERIQU_BASE_URL")
     if base:
         query = quote(f"area='{district}'")
-        raw = upstream.request_json(f"{base.rstrip('/')}/cafes?perPage={LIMIT}&sort=-opening_hours,name&filter={query}")
+        raw = upstream.request_json(f"{base.rstrip('/')}/cafes?perPage={LIMIT}&sort=-opening_hours,name&filter={query}",
+                                    headers=_auth())
         items = raw["items"]
     else:
         items = [i for i in json.loads(FIXTURE.read_text(encoding="utf-8"))["items"] if i["area"] == district]
@@ -88,7 +95,7 @@ def fetch_recipes() -> list[dict]:
     if base:
         root = base.rstrip("/")
         flt = quote(" || ".join(f"category='{c}'" for c in CATEGORIES))
-        items = upstream.request_json(f"{root}/products?filter={flt}&sort=-rating&perPage=20")["items"]
+        items = upstream.request_json(f"{root}/products?filter={flt}&sort=-rating&perPage=20", headers=_auth())["items"]
     else:
         root, items = None, json.loads(RECIPE_FIXTURE.read_text(encoding="utf-8"))["items"]
     out = []
