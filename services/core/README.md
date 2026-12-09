@@ -41,7 +41,7 @@ The core never calls an outside API. The integration service pulls Open-Meteo ev
 
 Every data route needs either an `X-API-Key` (peer groups) or a Bearer token from sign-in (the Avela app). Only `/api/health`, `/auth/login`, and `/auth/demo` are open.
 
-1. **Peer group key:** open a GitHub issue on `veinsan/avela` titled `API key: <group>` with your group name, class, and contact. We create one key per group with the scopes `areas:read signal:read guidance:read` and send it privately. It is shown once; we store only its hash. A leaked key is revoked and replaced.
+1. **Peer group key:** open a GitHub issue on `veinsan/avela` titled `API key: <group>` with your group name, class, and contact. Veriqu and FlowGanic share one key, `mitra`, with the scopes `areas:read signal:read guidance:read`, sent privately. It is shown once; we store only its hash. A leaked key is revoked and replaced.
 2. **Test account:** a resident account `uji-mitra` lets you try the app-user endpoints. Its password is sent with your key; it is separate from our demo accounts.
 
 A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope returns `403 FORBIDDEN`. `areas:read` covers `/areas`, advisories, and `/facilities`; `guidance:read` covers `/guidance`; `signal:read` covers the health signal. A peer key never reads reports, identities, or results.
