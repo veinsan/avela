@@ -15,13 +15,17 @@ FACILITIES = [
     ("demo-facility-002", "Klinik Simulasi Avela B", "palangka-raya",
      ["Pemeriksaan umum", "Konsultasi dokter"],
      ["08:00-16:00"] * 5 + [None, None]),
+    ("demo-facility-003", "Puskesmas Simulasi Avela C", "bandung",
+     ["Pemeriksaan umum", "Pemeriksaan pernapasan"],
+     ["07:30-15:00"] * 5 + ["07:30-12:00", "closed"]),
 ]
 
 # (username, role, display name, facility) - all fictional
 ACCOUNTS = [("warga1", "resident", "Warga Fiktif Satu", None),
             ("warga2", "resident", "Warga Fiktif Dua", None),
             ("petugas1", "staff", "Petugas Simulasi A", "demo-facility-001"),
-            ("petugas2", "staff", "Petugas Simulasi B", "demo-facility-002")]
+            ("petugas2", "staff", "Petugas Simulasi B", "demo-facility-002"),
+            ("petugas3", "staff", "Petugas Simulasi C", "demo-facility-003")]
 
 
 PEER_TEST_ACCOUNT = ("uji-mitra", "resident", "Akun Uji Mitra", None)  # shared with peer groups (A-18)

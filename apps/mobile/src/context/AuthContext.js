@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '../utils/secureStore';
 
 import { getMe, login, setToken, setUnauthorizedHandler } from '../services/ApiService';
 import { logFailure } from '../utils/log';
@@ -42,7 +42,8 @@ export function AuthProvider({ children }) {
     const { accessToken } = await login(username, password);
     setToken(accessToken);
     const me = await getMe();
-    await SecureStore.setItemAsync(TOKEN_KEY, accessToken);
+    // A storage failure only costs the saved session; the resident stays signed in until the app closes.
+    await SecureStore.setItemAsync(TOKEN_KEY, accessToken).catch((e) => logFailure('saving the session token', e));
     setAccount(me);
     setStatus('signedIn');
     return me;

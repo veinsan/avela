@@ -14,7 +14,7 @@ from .partners import envelope
 FIXTURE = pathlib.Path(__file__).parent.parent / "fixtures" / "veriqu_cafes.json"
 # Avela area to Veriqu's `area` (kecamatan). Coblong is also FlowGanic's pilot, so the three services meet there.
 AREA_DISTRICTS = {"bandung": "Coblong"}
-LIMIT = 10
+LIMIT = 5
 
 
 def translate(item: dict) -> dict:
@@ -28,7 +28,7 @@ def fetch(district: str) -> list[dict]:
     base = os.environ.get("VERIQU_BASE_URL")
     if base:
         query = quote(f"area='{district}'")
-        raw = upstream.request_json(f"{base.rstrip('/')}/cafes?perPage={LIMIT}&sort=name&filter={query}")
+        raw = upstream.request_json(f"{base.rstrip('/')}/cafes?perPage={LIMIT}&sort=-opening_hours,name&filter={query}")
         items = raw["items"]
     else:
         items = [i for i in json.loads(FIXTURE.read_text(encoding="utf-8"))["items"] if i["area"] == district]

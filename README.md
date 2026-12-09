@@ -71,7 +71,7 @@ Prerequisites: Python 3.12 or newer, [uv](https://docs.astral.sh/uv/), Node.js 2
 
 4. Tests: `pytest -q` in each service (26 core, 15 integration) and `npm test` in `apps/mobile` (25). Results are in [docs/TESTING_REPORT.md](docs/TESTING_REPORT.md).
 
-Demo accounts are `warga1`, `warga2`, `petugas1`, and `petugas2`, with the password from `AVELA_DEMO_PASSWORD`. Other groups get a key and the `uji-mitra` test account as described in [Getting Access](services/core/README.md#getting-access).
+Demo accounts are `warga1`, `warga2`, `petugas1`, `petugas2`, and `petugas3` (Bandung), with the password from `AVELA_DEMO_PASSWORD`. Other groups get a key and the `uji-mitra` test account as described in [Getting Access](services/core/README.md#getting-access).
 
 ### Environment Variables
 
@@ -83,6 +83,7 @@ Each service reads its own `.env`, which is never committed. Templates: [infra/s
 | `AVELA_DEMO_PASSWORD` | Core seed | Password of the four demo accounts |
 | `AVELA_PEER_TEST_PASSWORD` | Core seed | Separate password of `uji-mitra`, the account shared with other groups |
 | `AVELA_DB_PATH` | Core | SQLite file; `/data/avela.db` in Docker, `avela.db` locally |
+| `AVELA_CORS_ORIGINS` | Core, integration service | Comma-separated origins allowed by CORS, for the Expo web build only; unset (the default) sends no CORS headers |
 | `TUNNEL_TOKEN` | STB tunnel | Cloudflare Tunnel token for `avela.stei.fun` |
 | `AVELA_CORE_URL`, `AVELA_SNAPSHOT_KEY`, `PUSH_INTERVAL_MINUTES` | Integration service | Where and how often to push PM2.5 snapshots |
 | `VERIQU_*`, `FLOWGANIC_*` | Integration service | Partner URLs, the FlowGanic key, and an optional area mapping; an empty URL means the labelled fixture |

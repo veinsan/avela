@@ -19,7 +19,7 @@ What it does
 
 2. Anticorruption layer for Veriqu (Direktori Kafe, veriqu.stei.fun).
    Asks the public GET /cafes for the kecamatan mapped to the area (bandung
-   to Coblong, at most 10, by name) and translates each cafe into an indoor
+   to Coblong, at most 5, those with opening hours first) and translates each cafe into an indoor
    place: name, address, kecamatan, opening hours, Wi-Fi. No key.
 
 3. Anticorruption layer for FlowGanic (Koordinasi Distribusi Sampah,

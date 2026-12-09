@@ -25,7 +25,7 @@ async function fillValidForm() {
 test('invalid fields show messages and nothing is sent', async () => {
   await render(<ReportFormScreen navigation={{ replace: jest.fn() }} />);
   await fireEvent.press(screen.getByText('Periksa laporan'));
-  expect(screen.getByText('Pilih fasilitas tujuan.')).toBeTruthy();
+  expect(screen.queryByText('Pilih fasilitas tujuan.')).toBeNull(); // the area's only facility is picked for them
   expect(screen.getByText('Tuliskan keluhan, minimal 3 huruf.')).toBeTruthy();
   expect(screen.getByText('Isi dengan angka jam, misalnya 3.')).toBeTruthy();
   expect(Api.createReport).not.toHaveBeenCalled();

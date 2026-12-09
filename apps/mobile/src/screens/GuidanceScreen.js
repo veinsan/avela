@@ -1,16 +1,17 @@
 import { Linking, Pressable, View } from 'react-native';
-import { MapPin, Phone, ShieldCheck, Wifi } from 'lucide-react-native';
+import { MapPin, ShieldCheck, Wifi } from 'lucide-react-native';
 
 import PartnerSection from '../components/PartnerSection';
-import { AppText, Button, Divider, ErrorView, Icon, LoadingView, PageHeader, Screen, Section } from '../components/ui';
+import { AppText, Divider, ErrorView, Icon, LoadingView, PageHeader, Screen, Section } from '../components/ui';
 import { useArea } from '../context/AreaContext';
 import { useLoad } from '../hooks/useLoad';
 import { getCafes, getGuidance } from '../services/ApiService';
+import { osmHours } from '../utils/format';
 import { spacing } from '../theme';
 
 const REVIEW = { unreviewed: 'Belum ditinjau tenaga kesehatan', reviewed: 'Sudah ditinjau' };
 
-export default function GuidanceScreen({ navigation }) {
+export default function GuidanceScreen() {
   const guidance = useLoad(() => getGuidance(), []);
   const { area } = useArea();
   const cafes = useLoad(() => (area ? getCafes(area.id) : Promise.resolve(null)), [area && area.id]);
@@ -26,7 +27,6 @@ export default function GuidanceScreen({ navigation }) {
     >
       <PageHeader title="Panduan perlindungan"
         body="Ringkasan dari publikasi Kementerian Kesehatan. Bukan diagnosis atau nasihat petugas." />
-      <Button label="Nomor darurat" kind="danger" icon={Phone} onPress={() => navigation.navigate('Darurat')} />
 
       {guidance.loading ? <LoadingView /> : null}
       {guidance.error ? <ErrorView message={guidance.error.message} onRetry={guidance.reload} /> : null}
@@ -59,14 +59,14 @@ export default function GuidanceScreen({ navigation }) {
                   <AppText variant="bodyStrong">{c.name}</AppText>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Icon as={MapPin} size={14} color="textMuted" />
-                    <AppText variant="caption" color="textMuted" style={{ flexShrink: 1 }}>
+                    <AppText variant="caption" color="textMuted" numberOfLines={2} style={{ flexShrink: 1 }}>
                       {c.address || `Kecamatan ${c.district}, alamat tidak ada data`}
                     </AppText>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     {c.wifi ? <Icon as={Wifi} size={14} color="textMuted" /> : null}
                     <AppText variant="caption" color="textMuted">
-                      {c.openingHours ? `Jam buka ${c.openingHours}` : 'Jam buka tidak ada data'}{c.wifi ? ', ada Wi-Fi' : ''}
+                      {c.openingHours ? `Buka ${osmHours(c.openingHours)}` : 'Jam buka tidak ada data'}{c.wifi ? ', ada Wi-Fi' : ''}
                     </AppText>
                   </View>
                 </View>

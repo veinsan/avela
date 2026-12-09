@@ -1,7 +1,9 @@
+import os
 import sqlite3
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from . import care, docs, environment, errors, facilities, guidance, results, signal
@@ -37,6 +39,10 @@ TAGS = [
 app = FastAPI(title="Avela Core API", version="0.2.0", lifespan=lifespan, openapi_tags=TAGS,
               docs_url="/api/swagger", redoc_url=None, openapi_url="/api/openapi.json")
 errors.install(app)
+# Off unless set: only the Expo web build in development needs CORS; the phone app does not send Origin.
+if os.environ.get("AVELA_CORS_ORIGINS"):
+    app.add_middleware(CORSMiddleware, allow_origins=os.environ["AVELA_CORS_ORIGINS"].split(","),
+                       allow_methods=["*"], allow_headers=["*"])
 api = APIRouter(prefix="/api/v1")
 
 

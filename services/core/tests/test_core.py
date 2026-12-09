@@ -125,3 +125,8 @@ def test_docs_pages(client):
     assert '<redoc spec-url="/api/openapi.json"' in page.text and "#FFF8E5" in page.text
     assert client.get("/api/swagger").status_code == 200
     assert "/api/docs" not in client.get("/api/openapi.json").json()["paths"]
+
+
+def test_cors_is_off_unless_configured(client):
+    r = client.get("/api/v1/areas", headers={"Origin": "http://localhost:8081"})
+    assert "access-control-allow-origin" not in r.headers

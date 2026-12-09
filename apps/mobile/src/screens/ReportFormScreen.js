@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { AppText, Button, Checkbox, Chip, ErrorView, LoadingView, PageHeader, Panel, Screen, Section, TextField }
@@ -31,6 +31,11 @@ export default function ReportFormScreen({ navigation }) {
   const facilities = useLoad(() => (form.areaId ? listFacilities(form.areaId) : Promise.resolve({ items: [] })),
     [form.areaId]);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  // An area with one facility needs no choice: pick it so the resident has one tap less.
+  const only = facilities.data?.items?.length === 1 ? facilities.data.items[0].id : null;
+  useEffect(() => {
+    if (only) setForm((f) => (f.facilityId ? f : { ...f, facilityId: only }));
+  }, [only]);
 
   function review() {
     const found = validateReport(form);
