@@ -1,19 +1,116 @@
+import { Fragment, useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
-import { MapPin, ShieldCheck, Wifi } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, MapPin, Recycle, ShieldCheck, Star, Wifi } from 'lucide-react-native';
 
+import PartnerBadge from '../components/PartnerBadge';
 import PartnerSection from '../components/PartnerSection';
-import { AppText, Divider, ErrorView, Icon, LoadingView, PageHeader, Screen, Section } from '../components/ui';
+import { AppText, Button, Card, Divider, ErrorView, Icon, LoadingView, PageHeader, Row, RowList, Screen, Section } from '../components/ui';
 import { useArea } from '../context/AreaContext';
 import { useLoad } from '../hooks/useLoad';
-import { getCafes, getGuidance } from '../services/ApiService';
+import { getCafes, getGuidance, getHomeRecipes, getWasteRecap } from '../services/ApiService';
 import { osmHours } from '../utils/format';
 import { spacing } from '../theme';
 
 const REVIEW = { unreviewed: 'Belum ditinjau tenaga kesehatan', reviewed: 'Sudah ditinjau' };
+const BURN_ITEM_ID = 'jangan-bakar-sampah';
 
-export default function GuidanceScreen() {
+const kinds = (list) => list.map((k) => k[0].toUpperCase() + k.slice(1)).join(', ');
+
+// FlowGanic's processors for the chosen area, shown right under the "do not burn waste" guidance card. The list is a
+// partner's, not Avela's: it names the source, and an outage collapses to one line (NFR-04).
+export function DropoffSection({ area, waste, onPickArea }) {
+  const data = waste.data && waste.data.data ? waste.data.data : null;
+  const processors = data && data.processors ? data.processors : [];
+  const managedKg = data && data.items ? data.items.reduce((sum, i) => sum + i.volumeKg, 0) : 0;
+  return (
+    <Section title={area ? `Tempat setor sampah di ${area.name}` : 'Tempat setor sampah'}
+      action={area ? <PartnerBadge source="FlowGanic" envelope={waste.data} loading={waste.loading} /> : null}>
+      {!area ? (
+        <>
+          <AppText color="textMuted">Pilih wilayah untuk melihat pengolah sampah yang melayani wilayah itu.</AppText>
+          <Button label="Pilih wilayah" kind="tonal" onPress={onPickArea} />
+        </>
+      ) : (
+        <PartnerSection envelope={waste.data} loading={waste.loading} isEmpty={!processors.length}>
+          <RowList>
+            {processors.map((p) => (
+              <Row key={p.id} icon={Recycle} title={p.name} subtitle={`Menerima: ${kinds(p.wasteTypes)}`}
+                meta={`Kapasitas ${p.capacityKgPerDay.toLocaleString('id-ID')} kg per hari`} />
+            ))}
+          </RowList>
+          {processors.length && managedKg ? (
+            <AppText variant="caption" color="textMuted">
+              Tercatat {managedKg.toLocaleString('id-ID')} kg sampah terkelola di wilayah ini. Hubungi pengolah atau
+              ajukan penjemputan lewat aplikasi FlowGanic.
+            </AppText>
+          ) : null}
+        </PartnerSection>
+      )}
+    </Section>
+  );
+}
+
+const ratingText = (r) => {
+  if (r.average === null) return 'Belum ada nilai';
+  const count = r.count === null || r.count === undefined ? '' : `, ${r.count} ulasan`;
+  return `${r.average.toLocaleString('id-ID')} dari 5${count}`;
+};
+
+function RecipeCard({ recipe }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Card style={{ padding: spacing.lg, gap: spacing.md }}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${recipe.name}, ${open ? 'sembunyikan' : 'tampilkan'} resep`}
+        onPress={() => setOpen((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+          minHeight: 48 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <AppText variant="bodyStrong">{recipe.name}</AppText>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Icon as={Star} size={14} color="textMuted" />
+            <AppText variant="caption" color="textMuted">{ratingText(recipe.ratingSummary)}</AppText>
+          </View>
+        </View>
+        <Icon as={open ? ChevronUp : ChevronDown} size={20} color="outline" />
+      </Pressable>
+      {open ? (
+        <View style={{ gap: spacing.md }}>
+          {recipe.description ? <AppText color="textMuted">{recipe.description}</AppText> : null}
+          <AppText variant="label">
+            Bahan{recipe.recipe.servings ? ` (${recipe.recipe.servings} porsi)` : ''}
+          </AppText>
+          {recipe.recipe.ingredients.map((b, i) => <AppText key={i}>{`- ${b}`}</AppText>)}
+          <AppText variant="label">Langkah</AppText>
+          {recipe.recipe.steps.map((l, i) => <AppText key={i}>{`${i + 1}. ${l}`}</AppText>)}
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+// Veriqu's menu recipes for the days a resident stays indoors. Menu entries from a partner, not medical advice, and
+// the section collapses to one line when Veriqu is down (NFR-04).
+export function RecipeSection({ recipes }) {
+  const items = recipes.data && recipes.data.data ? recipes.data.data : [];
+  return (
+    <Section title="Resep untuk di rumah"
+      action={<PartnerBadge source="Veriqu" envelope={recipes.data} loading={recipes.loading} />}>
+      <AppText color="textMuted">
+        Menu contoh dari mitra Veriqu untuk dibuat sendiri saat tinggal di dalam rumah. Bukan anjuran medis.
+      </AppText>
+      <PartnerSection envelope={recipes.data} loading={recipes.loading} isEmpty={!items.length}>
+        {items.map((r) => <RecipeCard key={r.id} recipe={r} />)}
+      </PartnerSection>
+    </Section>
+  );
+}
+
+
+export default function GuidanceScreen({ navigation }) {
   const guidance = useLoad(() => getGuidance(), []);
   const { area } = useArea();
+  const recipes = useLoad(() => getHomeRecipes(), []);
+  const waste = useLoad(() => (area ? getWasteRecap(area.id) : Promise.resolve(null)), [area && area.id]);
   const cafes = useLoad(() => (area ? getCafes(area.id) : Promise.resolve(null)), [area && area.id]);
   const items = cafes.data && cafes.data.data ? cafes.data.data : [];
 
@@ -23,6 +120,8 @@ export default function GuidanceScreen() {
       onRefresh={() => {
         guidance.refresh();
         cafes.refresh();
+        recipes.refresh();
+        waste.refresh();
       }}
     >
       <PageHeader title="Panduan perlindungan"
@@ -31,7 +130,8 @@ export default function GuidanceScreen() {
       {guidance.loading ? <LoadingView /> : null}
       {guidance.error ? <ErrorView message={guidance.error.message} onRetry={guidance.reload} /> : null}
       {(guidance.data ? guidance.data.items : []).map((item) => (
-        <Section key={item.id} title={item.title}>
+        <Fragment key={item.id}>
+        <Section title={item.title}>
           <AppText>{item.body}</AppText>
           <Pressable accessibilityRole="link" onPress={() => Linking.openURL(item.source.url)} hitSlop={8}
             style={{ minHeight: 40, justifyContent: 'center' }}>
@@ -46,10 +146,17 @@ export default function GuidanceScreen() {
             </AppText>
           </View>
         </Section>
+        {item.id === BURN_ITEM_ID ? (
+          <DropoffSection area={area} waste={waste} onPickArea={() => navigation.navigate('PilihWilayah')} />
+        ) : null}
+        </Fragment>
       ))}
 
+      <RecipeSection recipes={recipes} />
+
       {area ? (
-        <Section title="Tempat menunggu di dalam ruangan">
+        <Section title="Tempat menunggu di dalam ruangan"
+          action={<PartnerBadge source="Veriqu" envelope={cafes.data} loading={cafes.loading} />}>
           <AppText color="textMuted">Kafe di sekitar wilayah Anda dari direktori mitra. Bukan anjuran medis.</AppText>
           <PartnerSection envelope={cafes.data} loading={cafes.loading} isEmpty={!items.length}>
             {items.map((c, i) => (

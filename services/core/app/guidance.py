@@ -14,6 +14,9 @@ KEMENKES_ASAP = {"title": "Kemenkes perkuat perlindungan kesehatan warga terdamp
                         "asap-di-palangka-raya"}
 KEMENKES_RENTAN = {"title": "Kemenkes perkuat perlindungan kelompok rentan hadapi karhutla (Kemenkes, 26 Agustus 2026)",
                    "url": "https://kemkes.go.id/id/kemenkes-perkuat-perlindungan-kelompok-rentan-hadapi-karhutla"}
+UU_SAMPAH = {"title": "UU 18/2008 tentang Pengelolaan Sampah, Pasal 29 (larangan membakar sampah yang tidak sesuai "
+                      "persyaratan teknis)",
+             "url": "https://pasal.id/peraturan/uu/uu-no-18-tahun-2008/pasal-29"}
 KEMENKES_119 = {"title": "Layanan 119, terobosan baru layanan kegawatdaruratan medik di Indonesia (Kemenkes)",
                 "url": "https://www.kemkes.go.id/id/layanan-119-terobosan-baru-layanan-kegawatdaruratan-medik-di-"
                        "indonesia"}
@@ -40,6 +43,11 @@ ITEMS = [
      "title": "Jaga udara di dalam rumah",
      "body": "Tutup rapat jalan masuk udara dari luar. Bila ada, gunakan penyaring udara di dalam ruangan.",
      "source": KEMENKES_RENTAN},
+    {"id": "jangan-bakar-sampah", "category": "preparation", "version": 1,
+     "title": "Jangan membakar sampah",
+     "body": "Membakar sampah di pekarangan menambah asap di udara yang sudah buruk. Pisahkan sampah dan setor ke "
+             "pengolah. Bila datanya tersedia, tempat setor di wilayah Anda tampil tepat di bawah kartu ini.",
+     "source": UU_SAMPAH},
     {"id": "kapan-berobat", "category": "symptoms", "version": 1,
      "title": "Kapan perlu ke fasilitas kesehatan",
      "body": "Berobatlah saat gejala awal muncul. Bila mulai sesak napas, segera datang ke puskesmas. Bila kondisi "

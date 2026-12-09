@@ -134,4 +134,5 @@ export const publishResult = (resultId) => post(`/staff/results/${encodeURICompo
 
 // Partners, through the integration service (never throws)
 export const getCafes = (areaId) => partner(`/areas/${encodeURIComponent(areaId)}/cafes`, 'Veriqu');
+export const getHomeRecipes = () => partner('/guidance/recipes', 'Veriqu');
 export const getWasteRecap = (areaId) => partner(`/areas/${encodeURIComponent(areaId)}/waste`, 'FlowGanic');

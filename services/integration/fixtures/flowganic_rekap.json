@@ -1,5 +1,5 @@
 {
-  "_note": "Fixture in FlowGanic's GET /rekap shape (openapi.yaml, 20 Nov), one answer per wilayah_id. Sample values, used only while FLOWGANIC_BASE_URL is empty (D-35).",
+  "_note": "Fixture in FlowGanic's GET /rekap shape (openapi.yaml, 20 Nov), one answer per wilayah_id, plus a GET /pengolah answer under `pengolah`. Sample values, used only while FLOWGANIC_BASE_URL is empty (D-35).",
   "rekap": {
     "rw05-lebak-siliwangi": {"total": {"permintaan": 4, "selesai": 3, "terkelola_kg": 60, "diajukan_kg": 87},
       "per_jenis": {"ORGANIK": {"permintaan": 2, "selesai": 2, "terkelola_kg": 48},
@@ -9,5 +9,11 @@
     "rw03-dago": {"total": {"permintaan": 1, "selesai": 1, "terkelola_kg": 15, "diajukan_kg": 15},
       "per_jenis": {"ANORGANIK": {"permintaan": 1, "selesai": 1, "terkelola_kg": 15.5}},
       "sumber": "agregat_anonim"}
-  }
+  },
+  "pengolah": {"sumber": "data_contoh", "pengolah": [
+      {"id": "bsf-lebak", "nama": "Rumah Maggot BSF Lebak Siliwangi", "kapasitas_kg_per_hari": 120, "melayani_wilayah": ["rw05-lebak-siliwangi", "rw07-lebak-gede"], "menerima_jenis": ["ORGANIK"]},
+      {"id": "komposter-coblong", "nama": "Komposter Komunal Coblong", "kapasitas_kg_per_hari": 80, "melayani_wilayah": ["rw05-lebak-siliwangi"], "menerima_jenis": ["ORGANIK"]},
+      {"id": "bank-sampah-dago", "nama": "Bank Sampah Dago Pojok", "kapasitas_kg_per_hari": 150, "melayani_wilayah": ["rw05-lebak-siliwangi", "rw03-dago"], "menerima_jenis": ["ANORGANIK"]},
+      {"id": "tps-residu-coblong", "nama": "TPS Residu Coblong", "kapasitas_kg_per_hari": 300, "melayani_wilayah": ["rw05-lebak-siliwangi", "rw07-lebak-gede", "rw03-dago"], "menerima_jenis": ["RESIDU"]}
+  ]}
 }

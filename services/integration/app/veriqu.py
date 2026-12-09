@@ -2,7 +2,11 @@
 
 Avela shows the cafes in the kecamatan its area maps to, as indoor places to wait while the air is smoky. The
 endpoint is public, so no key is needed. With VERIQU_BASE_URL empty the adapter reads a fixture in Veriqu's own
-shape and every answer says isMock (D-35)."""
+shape and every answer says isMock (D-35).
+
+The same module also adapts Veriqu's menu as home recipes (`recipes()`): non-coffee drinks that carry a recipe, shown in
+Panduan for the days a resident stays indoors. Their rating is Veriqu's own `rating`; with VERIQU_API_KEY the adapter
+also asks the partner-only `/signals/products/{id}` for the review count (Veriqu hides counts of 1 to 4 as null)."""
 import json
 import os
 import pathlib
@@ -42,3 +46,62 @@ def cafes(area_id: str) -> dict:
         return {"source": "Veriqu", "retrievedAt": None, "freshness": "unavailable", "covered": False,
                 "isMock": is_mock, "data": None}
     return envelope(f"veriqu:{area_id}", "Veriqu", is_mock, lambda: fetch(district))
+
+
+RECIPE_FIXTURE = pathlib.Path(__file__).parent.parent / "fixtures" / "veriqu_recipes.json"
+CATEGORIES = ("non-kopi",)
+
+
+def _recipe(item: dict) -> dict | None:
+    r = item.get("recipe")
+    if not isinstance(r, dict) or not r.get("bahan") or not r.get("langkah"):
+        return None  # a menu item without a usable recipe is dropped, never guessed
+    return {"servings": r.get("porsi"), "ingredients": [str(b) for b in r["bahan"]],
+            "steps": [str(s) for s in r["langkah"]]}
+
+
+def translate_recipe(item: dict, signal: dict | None = None) -> dict | None:
+    """Veriqu's product to Avela's recipe item; None when it has no recipe. Raises KeyError on an unexpected shape."""
+    recipe = _recipe(item)
+    if recipe is None:
+        return None
+    signal = signal or {}
+    average = signal.get("avgRating")
+    if average is None:
+        average = float(item["rating"]) if item.get("rating") else None  # 0 means no reviews yet
+    return {"id": str(item["id"]), "name": item["title"], "description": item.get("description") or "",
+            "ratingSummary": {"average": None if average is None else round(float(average), 1),
+                              "count": signal.get("reviewCount")},
+            "recipe": recipe}
+
+
+def _signal(root: str, key: str, product_id: str) -> dict | None:
+    try:
+        return upstream.request_json(f"{root}/signals/products/{quote(product_id)}", headers={"X-API-Key": key})
+    except upstream.UpstreamError:
+        return None  # the rating still shows from the product itself
+
+
+def fetch_recipes() -> list[dict]:
+    base = os.environ.get("VERIQU_BASE_URL")
+    key = os.environ.get("VERIQU_API_KEY")
+    if base:
+        root = base.rstrip("/")
+        flt = quote(" || ".join(f"category='{c}'" for c in CATEGORIES))
+        items = upstream.request_json(f"{root}/products?filter={flt}&sort=-rating&perPage=20")["items"]
+    else:
+        root, items = None, json.loads(RECIPE_FIXTURE.read_text(encoding="utf-8"))["items"]
+    out = []
+    for item in items:
+        if item.get("category") not in CATEGORIES:
+            continue
+        translated = translate_recipe(item, _signal(root, key, str(item["id"])) if root and key else None)
+        if translated:
+            out.append(translated)
+        if len(out) == LIMIT:
+            break
+    return out
+
+
+def recipes() -> dict:
+    return envelope("veriqu:recipes", "Veriqu", not os.environ.get("VERIQU_BASE_URL"), fetch_recipes)

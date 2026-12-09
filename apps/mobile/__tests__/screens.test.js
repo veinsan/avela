@@ -1,11 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import PartnerBadge from '../src/components/PartnerBadge';
+import { PartnersStrip, WasteCard } from '../src/components/PartnerCards';
 import PartnerSection from '../src/components/PartnerSection';
 import { authorLine } from '../src/components/ReportParts';
 import { osmHours, validateReport } from '../src/utils/format';
 import { AppText, TextField } from '../src/components/ui';
 import EmergencyScreen from '../src/screens/EmergencyScreen';
 import { todayHours, todayIndex } from '../src/screens/FacilitiesScreen';
+import { DropoffSection, RecipeSection } from '../src/screens/GuidanceScreen';
 import { forecastAhead, forecastTrend, ispuPosition, peakPoint } from '../src/screens/HomeScreen';
 
 test('a partner outage collapses to one line and hides the content', async () => {
@@ -103,4 +106,92 @@ test('OpenStreetMap opening hours read in Indonesian', () => {
 
 test('a report without a facility is still refused', () => {
   expect(validateReport({ areaId: 'bandung', facilityId: null }).facilityId).toBe('Pilih fasilitas tujuan.');
+});
+
+const AREA = { id: 'bandung-coblong', name: 'Coblong, Bandung' };
+const PROCESSOR = { id: 'bsf', name: 'Rumah Maggot BSF', wasteTypes: ['organik'], capacityKgPerDay: 120 };
+
+test('the drop-off list names each processor, what it accepts, and its source', async () => {
+  const waste = { loading: false, data: { source: 'FlowGanic', freshness: 'fresh', isMock: true,
+    retrievedAt: '2026-12-09T02:00:00Z', data: { items: [{ wasteType: 'organik', volumeKg: 78 }],
+    processors: [PROCESSOR] } } };
+  await render(<DropoffSection area={AREA} waste={waste} onPickArea={() => {}} />);
+  expect(screen.getByText('Tempat setor sampah di Coblong, Bandung')).toBeTruthy();
+  expect(screen.getByText('Rumah Maggot BSF')).toBeTruthy();
+  expect(screen.getByText('Menerima: Organik')).toBeTruthy();
+  expect(screen.getByText('Kapasitas 120 kg per hari')).toBeTruthy();
+  expect(screen.getByText(/Sumber: FlowGanic · Data contoh \(mock\)/)).toBeTruthy();
+});
+
+test('a FlowGanic outage leaves one line, and no area asks the resident to pick one', async () => {
+  const down = { loading: false, data: { source: 'FlowGanic', freshness: 'unavailable', data: null } };
+  const { rerender } = await render(<DropoffSection area={AREA} waste={down} onPickArea={() => {}} />);
+  expect(screen.getByText('Data mitra sedang tidak tersedia.')).toBeTruthy();
+  await rerender(<DropoffSection area={null} waste={{ loading: false, data: null }} onPickArea={() => {}} />);
+  expect(screen.getByText('Pilih wilayah')).toBeTruthy();
+});
+
+const RECIPE = { id: 'p1', name: 'Wedang Jahe Sereh', description: 'Jahe dan sereh.',
+  ratingSummary: { average: 4.6, count: null },
+  recipe: { servings: 2, ingredients: ['50 g jahe'], steps: ['Rebus jahe.'] } };
+
+test('a recipe shows its name and rating, and opens to ingredients and steps on tap', async () => {
+  const recipes = { loading: false, data: { source: 'Veriqu', freshness: 'fresh', isMock: false,
+    retrievedAt: '2026-12-09T02:00:00Z', data: [RECIPE] } };
+  await render(<RecipeSection recipes={recipes} />);
+  expect(screen.getByText('Wedang Jahe Sereh')).toBeTruthy();
+  expect(screen.getByText('4,6 dari 5')).toBeTruthy();
+  expect(screen.queryByText('1. Rebus jahe.')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: /Wedang Jahe Sereh/ }));
+  expect(screen.getByText('- 50 g jahe')).toBeTruthy();
+  expect(screen.getByText('1. Rebus jahe.')).toBeTruthy();
+  expect(screen.getByText(/Sumber: Veriqu/)).toBeTruthy();
+});
+
+test('a Veriqu outage leaves one line under the recipes heading', async () => {
+  const down = { loading: false, data: { source: 'Veriqu', freshness: 'unavailable', data: null } };
+  await render(<RecipeSection recipes={down} />);
+  expect(screen.getByText('Resep untuk di rumah')).toBeTruthy();
+  expect(screen.getByText('Data mitra sedang tidak tersedia.')).toBeTruthy();
+});
+
+const ENV = (over) => ({ source: 'FlowGanic', freshness: 'fresh', isMock: false, data: {}, retrievedAt: '2026-12-09T02:00:00Z', ...over });
+
+test('the partner badge says the partner and one of four statuses in words', async () => {
+  const cases = [[ENV(), 'Terhubung'], [ENV({ isMock: true }), 'Data contoh'], [ENV({ freshness: 'stale' }), 'Tersimpan'],
+    [ENV({ freshness: 'unavailable', data: null }), 'Tidak tersedia']];
+  for (const [envelope, label] of cases) {
+    const { unmount } = await render(<PartnerBadge envelope={envelope} />);
+    expect(screen.getByText('Mitra: FlowGanic')).toBeTruthy();
+    expect(screen.getByText(label)).toBeTruthy();
+    await unmount();
+  }
+});
+
+test('the waste card shows the total and one legend line per waste type', async () => {
+  const envelope = ENV({ data: { items: [{ wasteType: 'organik', volumeKg: 46 }, { wasteType: 'anorganik', volumeKg: 1250 },
+    { wasteType: 'residu', volumeKg: 0 }] } });
+  await render(<WasteCard area={{ id: 'a', name: 'Coblong, Bandung' }} envelope={envelope} onOpenDropoff={() => {}} />);
+  expect(screen.getByText('Sampah terkelola di Coblong, Bandung')).toBeTruthy();
+  expect(screen.getByText('1.296 kg')).toBeTruthy();
+  expect(screen.getByText('Organik')).toBeTruthy();
+  expect(screen.getByText('46 kg')).toBeTruthy();
+  expect(screen.getByText('Anorganik')).toBeTruthy();
+  expect(screen.queryByText('Residu')).toBeNull();
+  expect(screen.getByText('Lihat tempat setor')).toBeTruthy();
+});
+
+test('a waste card without volumes says so in words', async () => {
+  await render(<WasteCard envelope={ENV({ data: { items: [] } })} onOpenDropoff={() => {}} />);
+  expect(screen.getByText('Tidak ada data')).toBeTruthy();
+});
+
+test('the partner strip lists both partners with their status and opens guidance', async () => {
+  const onOpen = jest.fn();
+  await render(<PartnersStrip waste={{ data: ENV() }} recipes={{ data: ENV({ source: 'Veriqu', isMock: true }) }} onOpen={onOpen} />);
+  expect(screen.getByText('Avela menarik data dari kelompok lain lewat layanan integrasi. Data pribadi warga tidak dikirim.')).toBeTruthy();
+  expect(screen.getByText('Terhubung')).toBeTruthy();
+  expect(screen.getByText('Data contoh')).toBeTruthy();
+  fireEvent.press(screen.getByText('Veriqu'));
+  expect(onOpen).toHaveBeenCalled();
 });

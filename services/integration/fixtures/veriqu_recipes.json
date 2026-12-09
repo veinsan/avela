@@ -1,0 +1,80 @@
+{
+  "_note": "Fictional fixture shaped like Veriqu's real GET /products answer (PocketBase list). Recipes copied from Veriqu's public sample menu; ratings invented. Not live Veriqu data (D-35).",
+  "page": 1,
+  "perPage": 20,
+  "totalItems": 3,
+  "totalPages": 1,
+  "items": [
+    {
+      "id": "mock-001",
+      "title": "Bandrek Susu",
+      "description": "Minuman jahe khas Sunda dengan gula aren dan susu. Cocok untuk malam Lembang yang dingin.",
+      "category": "non-kopi",
+      "price": 18000,
+      "rating": 4.4,
+      "stock": 40,
+      "recipe": {
+        "porsi": 2,
+        "bahan": [
+          "50 g jahe merah, bakar lalu memarkan",
+          "2 batang serai, memarkan",
+          "60 g gula aren",
+          "1 batang kayu manis",
+          "400 ml air",
+          "100 ml susu kental tawar"
+        ],
+        "langkah": [
+          "Rebus jahe, serai, kayu manis, dan gula aren dalam air 15 menit.",
+          "Saring, tambahkan susu, panaskan sebentar tanpa mendidih.",
+          "Sajikan selagi hangat."
+        ]
+      }
+    },
+    {
+      "id": "mock-002",
+      "title": "Wedang Jahe Sereh",
+      "description": "Jahe, sereh, dan gula batu tanpa susu. Hangat dan ringan.",
+      "category": "non-kopi",
+      "price": 16000,
+      "rating": 4.6,
+      "stock": 40,
+      "recipe": {
+        "porsi": 2,
+        "bahan": [
+          "40 g jahe, iris tipis",
+          "2 batang sereh",
+          "40 g gula batu",
+          "400 ml air"
+        ],
+        "langkah": [
+          "Didihkan semua bahan.",
+          "Kecilkan api, rebus 10 menit.",
+          "Saring dan sajikan."
+        ]
+      }
+    },
+    {
+      "id": "mock-003",
+      "title": "Teh Tarik",
+      "description": "Teh hitam pekat dan susu kental manis, ditarik sampai berbusa.",
+      "category": "non-kopi",
+      "price": 20000,
+      "rating": 4.2,
+      "stock": 45,
+      "recipe": {
+        "porsi": 1,
+        "bahan": [
+          "2 kantong teh hitam",
+          "200 ml air panas",
+          "30 ml susu kental manis",
+          "20 ml susu evaporasi"
+        ],
+        "langkah": [
+          "Seduh teh 5 menit sampai pekat.",
+          "Campur dengan kedua susu.",
+          "Tuang bolak-balik dari ketinggian antara dua gelas 5 kali sampai berbusa."
+        ]
+      }
+    }
+  ]
+}
