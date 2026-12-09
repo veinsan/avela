@@ -32,6 +32,12 @@
           "backgroundColor": "#FFFFFF"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d840ad03-89f4-4d31-83a8-5c8a9b58a31f"
+      }
+    },
+    "owner": "riantamaputra"
   }
 }

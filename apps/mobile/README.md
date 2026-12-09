@@ -44,14 +44,14 @@ Jest with `jest-expo`. Tests live in `__tests__/`.
 
 ## Release APK
 
-The release build is an APK from EAS (C-11), with the Avela icon, adaptive icon, and splash in `assets/` and the HTTPS URLs set in `eas.json`.
+The release build is an APK from EAS (C-11), with the Avela icon, adaptive icon, and splash in `assets/` and the HTTPS URLs set in `eas.json`. The EAS project is `@riantamaputra/avela` (its ID is in `app.json`). The Android keystore lives on Expo's servers, so every later build is signed with the same key and installs over the earlier APK; raise `version` and `android.versionCode` in `app.json` before a new build.
 
 ```bash
 npx eas-cli@latest login                     # the owner's Expo account
 npx eas-cli@latest build -p android --profile production
 ```
 
-`eas.json` bakes both HTTPS URLs into the APK, so build only after `https://avela-int.stei.fun/health` answers; otherwise every partner section in the APK says the data is unavailable. Download the APK from the build page and rename it `Aplikasi_Release.apk`. It installs on Android only; an iPhone runs the app through Expo Go. On an Android phone, check that the app reaches `https://avela.stei.fun/api/health` and `https://avela-int.stei.fun/health`, run the functional table in `docs/TESTING_REPORT.md`, then attach the APK to a GitHub Release on `veinsan/avela`: the landing page's APK button opens the latest release.
+`eas.json` bakes both HTTPS URLs into the APK, and the app reads them at run time: until `https://avela-int.stei.fun/health` answers, every partner section says the data is unavailable, and once it answers, the same APK shows the partner data without a rebuild. Download the APK from the build page and rename it `Aplikasi_Release.apk`. It installs on Android only; an iPhone runs the app through Expo Go. On an Android phone, check that the app reaches `https://avela.stei.fun/api/health` and `https://avela-int.stei.fun/health`, run the functional table in `docs/TESTING_REPORT.md`, then attach the APK to a GitHub Release on `veinsan/avela`: the landing page's APK button opens the latest release.
 
 ## Structure
 

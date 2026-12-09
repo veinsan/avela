@@ -91,11 +91,11 @@ the core's environment, which pins the same versions:
 
 Public URL
 ----------
-In the class Cloudflare account, create a second tunnel, k01-avela-int, with the
-public hostname avela-int.stei.fun -> http://localhost:8100 (change only
-Avela's own tunnels; log out afterwards). The k01-avela tunnel runs on the STB,
-so its hostnames cannot reach the laptop; never use its token here. Then run on
-the laptop:
+Students do not log in to the class Cloudflare account; the course assistant
+adds tunnels. Ask for a second tunnel, k01-avela-int, with the public hostname
+avela-int.stei.fun -> http://localhost:8100, and for its connector token. The
+k01-avela tunnel runs on the STB, so its hostnames cannot reach the laptop;
+never use its token here. Then run on the laptop:
 
     cloudflared tunnel --no-autoupdate run --token <TUNNEL_TOKEN_FOR_AVELA_INT>
 
