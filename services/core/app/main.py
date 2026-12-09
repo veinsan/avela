@@ -29,7 +29,7 @@ TAGS = [
     {"name": "Hasil pemeriksaan", "description": "Petugas menyusun dan menerbitkan hasil; hanya pemilik laporan "
      "yang bisa membacanya."},
     {"name": "Wilayah dan udara", "description": "Wilayah pilot, prakiraan PM2.5 terbaru, dan saran harian. "
-     "Rute `/public/...` untuk kelompok mitra memakai `X-API-Key`."},
+     "Kelompok mitra memakai `X-API-Key`, aplikasi Avela memakai token login."},
     {"name": "Sinyal kesehatan", "description": "Ringkasan laporan per wilayah untuk mitra. Hitungan kecil "
      "disembunyikan agar tidak menunjuk ke satu orang."},
     {"name": "Panduan", "description": "Isi panduan perlindungan diri saat udara memburuk."},

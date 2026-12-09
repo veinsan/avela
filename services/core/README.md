@@ -39,11 +39,12 @@ The core never calls an outside API. The integration service pulls Open-Meteo ev
 
 ## Getting Access
 
-1. **Public data, no key:** `GET /areas`, `GET /areas/{areaId}/advisory`, `GET /guidance`, `GET /facilities`. Rate limited.
-2. **Peer group key:** open a GitHub issue on `veinsan/avela` titled `API key: <group>` with your group name, class, and contact. We create one key per group with the scopes `areas:read signal:read guidance:read` and send it privately. It is shown once; we store only its hash. A leaked key is revoked and replaced.
-3. **Test account:** a resident account `uji-mitra` lets you try the app-user endpoints. Its password is sent with your key; it is separate from our demo accounts.
+Every data route needs either an `X-API-Key` (peer groups) or a Bearer token from sign-in (the Avela app). Only `/api/health`, `/auth/login`, and `/auth/demo` are open.
 
-A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope returns `403 FORBIDDEN`. A peer key never reads reports, identities, or results.
+1. **Peer group key:** open a GitHub issue on `veinsan/avela` titled `API key: <group>` with your group name, class, and contact. We create one key per group with the scopes `areas:read signal:read guidance:read` and send it privately. It is shown once; we store only its hash. A leaked key is revoked and replaced.
+2. **Test account:** a resident account `uji-mitra` lets you try the app-user endpoints. Its password is sent with your key; it is separate from our demo accounts.
+
+A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope returns `403 FORBIDDEN`. `areas:read` covers `/areas`, advisories, and `/facilities`; `guidance:read` covers `/guidance`; `signal:read` covers the health signal. A peer key never reads reports, identities, or results.
 
 ## Limits
 
@@ -139,7 +140,7 @@ The two groups Avela consumes are fixed by the DDD paper; the features follow th
 | Endpoint Avela calls | `GET /cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'`, public | `GET /rekap?wilayah_id=<rw>` for `rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`, header `X-API-Key` |
 | What Avela uses | Name, address, kecamatan, opening hours, Wi-Fi; shown in Panduan for Bandung | `per_jenis.*.terkelola_kg`, summed per waste type; shown on Beranda for Bandung |
 | Call limit | Not stated; Avela caches the last good answer | 5 requests a second per IP, burst 20 |
-| What they use from Avela | To be confirmed | `/areas`, `/areas/{id}/advisory`, `/guidance`, `/facilities` (open endpoints, per their app) |
+| What they use from Avela | To be confirmed | `/areas`, `/areas/{id}/advisory`, `/guidance`, `/facilities` (with their `X-API-Key` since 9 Dec) |
 | Mock in use | No, live since 8 Dec | No, live since 8 Dec |
 
 No resident data is sent to either group.

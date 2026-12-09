@@ -61,6 +61,12 @@ const STACK_SCREENS = {
   TerbitkanHasil: [PublishResultScreen, 'Terbitkan Hasil'],
 };
 
+// Every data route of the core needs a sign-in token, so a signed-out session sees only sign-in and the
+// emergency numbers, which ship inside the app and work offline.
+export function stackScreensFor(signedIn) {
+  return signedIn ? ['Tabs', ...Object.keys(STACK_SCREENS)] : ['Masuk', 'Darurat'];
+}
+
 const emergency = () => <EmergencyButton />;
 
 function Tabs() {
@@ -156,11 +162,10 @@ export default function RootNavigator() {
         key={account ? account.role : 'signedOut'}
         screenOptions={headerLook(colors)}
       >
-        <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
-        {Object.entries(STACK_SCREENS).map(([name, [component, title]]) => (
-          <Stack.Screen key={name} name={name} component={component}
-            options={{ title, headerRight: name === 'Darurat' ? undefined : emergency }} />
-        ))}
+        {stackScreensFor(!!account).map((name) => (name === 'Tabs'
+          ? <Stack.Screen key={name} name="Tabs" component={Tabs} options={{ headerShown: false }} />
+          : <Stack.Screen key={name} name={name} component={STACK_SCREENS[name][0]}
+            options={{ title: STACK_SCREENS[name][1], headerRight: name === 'Darurat' ? undefined : emergency }} />))}
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -190,7 +190,7 @@
         <div class="hero__text">
           <h1>Data asap dan laporan warga, lewat satu API.</h1>
           <p class="lead">Prakiraan PM2.5 per wilayah, laporan gejala yang ditinjau petugas fasilitas, dan hasil pemeriksaan.
-            Wilayah dan saran harian bisa dibaca tanpa kunci. Data untuk kelompok mitra memakai <code>X-API-Key</code>.</p>
+            Setiap rute data meminta <code>X-API-Key</code> untuk kelompok mitra, atau token login untuk aplikasi Avela.</p>
           <div class="actions">
             <a class="btn btn--primary btn--lg" href="#endpoint">Lihat endpoint <svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
             <a class="link-arrow" href="/api/openapi.json" download="avela-openapi.json">Unduh OpenAPI <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg></a>
@@ -199,10 +199,10 @@
         <div class="stage">
         <div class="term" role="region" aria-label="Contoh permintaan dari terminal">
           <p class="term__bar">Coba dari terminal</p>
-<pre><span class="c"># wilayah pilot, tanpa kunci</span>
-<span class="k">curl</span> https://avela.stei.fun/api/v1/areas</pre>
+<pre><span class="c"># wilayah pilot</span>
+<span class="k">curl</span> -H "X-API-Key: &lt;kunci-kelompok&gt;" \nhttps://avela.stei.fun/api/v1/areas</pre>
 <pre><span class="c"># prakiraan dan saran harian Pekanbaru</span>
-<span class="k">curl</span> https://avela.stei.fun/api/v1/areas/pekanbaru/advisory</pre>
+<span class="k">curl</span> -H "X-API-Key: &lt;kunci-kelompok&gt;" \nhttps://avela.stei.fun/api/v1/areas/pekanbaru/advisory</pre>
 <pre><span class="c"># sinyal kesehatan untuk kelompok mitra</span>
 <span class="k">curl</span> -H "X-API-Key: &lt;kunci-kelompok&gt;" \
 https://avela.stei.fun/api/v1/public/areas/pekanbaru/health-signal</pre>
@@ -214,8 +214,8 @@ https://avela.stei.fun/api/v1/public/areas/pekanbaru/health-signal</pre>
     <section class="wrap facts" aria-label="Cara memakai API">
       <dl>
         <div><dt>Base URL</dt><dd><code>https://avela.stei.fun/api/v1</code></dd></div>
-        <div><dt>Aplikasi</dt><dd>Token Bearer dari <code>POST /auth/login</code>, dikirim di header <code>Authorization</code>.</dd></div>
-        <div><dt>Kelompok mitra</dt><dd>Header <code>X-API-Key</code>. Satu kunci per kelompok, diminta ke tim Avela.</dd></div>
+        <div><dt>Aplikasi</dt><dd>Token Bearer dari <code>POST /auth/login</code> atau masuk cepat akun demo, di header <code>Authorization</code>.</dd></div>
+        <div><dt>Kelompok mitra</dt><dd>Header <code>X-API-Key</code> di setiap rute data. Satu kunci per kelompok, diminta ke tim Avela.</dd></div>
         <div><dt>Galat</dt><dd>Selalu <code>{"error": {code, message, requestId, retryable}}</code>.</dd></div>
       </dl>
     </section>

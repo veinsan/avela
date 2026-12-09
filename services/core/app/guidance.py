@@ -4,7 +4,7 @@ The text restates Kementerian Kesehatan publications. It is coursework content t
 so every item says so. Change an item by editing it here and raising its version."""
 from fastapi import APIRouter, Depends
 
-from .security import require_scope
+from .security import account_or_key, require_scope
 
 router = APIRouter()
 
@@ -71,7 +71,7 @@ def guidance_out() -> dict:
             "emergency": EMERGENCY}
 
 
-@router.get("/guidance")
+@router.get("/guidance", dependencies=[Depends(account_or_key("guidance:read"))])
 def guidance():
     return guidance_out()
 

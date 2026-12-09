@@ -86,3 +86,15 @@ def require_scope(scope: str):
             raise ApiError(403, "FORBIDDEN", "This API key does not have the required scope.")
         return dict(row)
     return check
+
+
+def account_or_key(scope: str):
+    """Data routes: the Avela app sends its sign-in token, a peer group sends its X-API-Key. Nothing is open."""
+    def check(authorization: str = Header(default=""), raw: str | None = Depends(_api_key),
+              db: sqlite3.Connection = Depends(get_db)) -> dict:
+        if raw:
+            return require_scope(scope)(raw, db)
+        if authorization:
+            return current_account(authorization, db)
+        raise ApiError(401, "UNAUTHENTICATED", "Send an X-API-Key header, or sign in and send the Bearer token.")
+    return check

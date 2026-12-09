@@ -128,7 +128,7 @@ def test_docs_pages(client):
 
 
 def test_cors_is_off_unless_configured(client):
-    r = client.get("/api/v1/areas", headers={"Origin": "http://localhost:8081"})
+    r = client.get("/api/health", headers={"Origin": "http://localhost:8081"})
     assert "access-control-allow-origin" not in r.headers
 
 
@@ -143,3 +143,15 @@ def test_demo_login_is_off_by_default_and_never_signs_in_the_peer_account(client
     seed("test-password-only", "peer-password-only")
     for name in ("uji-mitra", "nobody"):
         assert client.post("/api/v1/auth/demo", json={"username": name}).json()["error"]["code"] == "INVALID_CREDENTIALS"
+
+
+def test_data_routes_need_a_token_or_a_key(client, auth):
+    from app.keys import create_key
+    for path in ("/api/v1/areas", "/api/v1/areas/pekanbaru/advisory", "/api/v1/guidance", "/api/v1/facilities",
+                 "/api/v1/facilities/demo-facility-001"):
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"X-API-Key": "wrong"}).status_code == 401
+        assert client.get(path, headers=auth("warga1")).status_code == 200
+    key = create_key("peer-group", ["areas:read", "guidance:read"])
+    assert client.get("/api/v1/facilities", headers={"X-API-Key": key}).status_code == 200
+    assert client.get("/api/v1/guidance", headers={"X-API-Key": create_key("narrow", ["areas:read"])}).status_code == 403

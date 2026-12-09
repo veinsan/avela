@@ -9,7 +9,7 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 from .db import get_db, iso, new_id, now
 from .errors import ApiError, not_found
-from .security import require_scope
+from .security import account_or_key, require_scope
 from .signal import community_signal
 
 router = APIRouter()
@@ -114,12 +114,12 @@ def advisory_out(db: sqlite3.Connection, area: sqlite3.Row) -> dict:
     return out
 
 
-@router.get("/areas")
+@router.get("/areas", dependencies=[Depends(account_or_key("areas:read"))])
 def list_areas(db: sqlite3.Connection = Depends(get_db)):
     return {"items": [area_out(r) for r in db.execute("SELECT * FROM areas ORDER BY name")]}
 
 
-@router.get("/areas/{area_id}/advisory")
+@router.get("/areas/{area_id}/advisory", dependencies=[Depends(account_or_key("areas:read"))])
 def get_advisory(area_id: str, db: sqlite3.Connection = Depends(get_db)):
     return advisory_out(db, get_area(db, area_id))
 
