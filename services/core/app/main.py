@@ -8,7 +8,8 @@ from pydantic import BaseModel, Field
 
 from . import care, docs, environment, errors, facilities, guidance, results, signal
 from .db import get_db, init_db
-from .errors import ApiError
+from .errors import ApiError, not_found
+from .seed import ACCOUNTS
 from .security import _secret, current_account, issue_token, verify_password
 
 
@@ -22,7 +23,7 @@ async def lifespan(_app: FastAPI):
 # The class tunnel only forwards /api/* to the gateway, so docs live under /api too: Redoc at /api/docs
 # (docs.py), Swagger UI at /api/swagger for trying requests.
 TAGS = [
-    {"name": "Akun", "description": "Masuk dengan akun demo dan baca peran serta fasilitas akun dari token."},
+    {"name": "Akun", "description": "Masuk dengan kata sandi, atau satu ketuk untuk akun demo saat mode demo nyala, lalu baca peran serta fasilitas akun dari token."},
     {"name": "Laporan gejala", "description": "Warga membuat dan memantau laporan; petugas fasilitas mengklaim, "
      "meminta informasi, menanggapi, dan menutupnya. Setiap perubahan status memakai `expectedVersion`."},
     {"name": "Hasil pemeriksaan", "description": "Petugas menyusun dan menerbitkan hasil; hanya pemilik laporan "
@@ -62,6 +63,25 @@ def login(body: LoginIn, db: sqlite3.Connection = Depends(get_db)):
     row = db.execute("SELECT id, password_hash FROM accounts WHERE username = ?", (body.username,)).fetchone()
     if row is None or not verify_password(body.password, row["password_hash"]):
         raise ApiError(401, "INVALID_CREDENTIALS", "Username or password is incorrect.")
+    return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
+
+
+class DemoLoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=64)
+
+
+DEMO_USERNAMES = {username for username, *_ in ACCOUNTS}  # the seeded demo accounts; never uji-mitra
+
+
+@api.post("/auth/demo", tags=["Akun"])
+def demo_login(body: DemoLoginIn, db: sqlite3.Connection = Depends(get_db)):
+    """One-tap sign-in for the synthetic demo accounts, for the class demo. Off unless AVELA_DEMO_LOGIN=1."""
+    # shortcut: anyone who reaches the API can act as a demo account while this is on; turn it off after grading.
+    if os.environ.get("AVELA_DEMO_LOGIN") != "1":
+        raise not_found()
+    row = db.execute("SELECT id FROM accounts WHERE username = ?", (body.username,)).fetchone()
+    if body.username not in DEMO_USERNAMES or row is None:
+        raise ApiError(401, "INVALID_CREDENTIALS", "Only the demo accounts sign in without a password.")
     return {"accessToken": issue_token(row["id"]), "tokenType": "bearer"}
 
 

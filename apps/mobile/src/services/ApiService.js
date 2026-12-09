@@ -95,6 +95,8 @@ async function partner(path, source) {
 
 // Identity
 export const login = (username, password) => post('/auth/login', { username, password });
+// One tap for the synthetic demo accounts; the server answers 404 while its demo mode is off.
+export const demoLogin = (username) => post('/auth/demo', { username });
 export const getMe = () => core('/me');
 
 // Environment, guidance, facilities (open)

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from '../utils/secureStore';
 
-import { getMe, login, setToken, setUnauthorizedHandler } from '../services/ApiService';
+import { demoLogin, getMe, login, setToken, setUnauthorizedHandler } from '../services/ApiService';
 import { logFailure } from '../utils/log';
 
 const TOKEN_KEY = 'avela.session';
@@ -38,8 +38,7 @@ export function AuthProvider({ children }) {
     })();
   }, [signOut]);
 
-  const signIn = useCallback(async (username, password) => {
-    const { accessToken } = await login(username, password);
+  const finishSignIn = useCallback(async ({ accessToken }) => {
     setToken(accessToken);
     const me = await getMe();
     // A storage failure only costs the saved session; the resident stays signed in until the app closes.
@@ -48,8 +47,11 @@ export function AuthProvider({ children }) {
     setStatus('signedIn');
     return me;
   }, []);
+  const signIn = useCallback(async (username, password) => finishSignIn(await login(username, password)), [finishSignIn]);
+  const signInDemo = useCallback(async (username) => finishSignIn(await demoLogin(username)), [finishSignIn]);
 
-  const value = useMemo(() => ({ status, account, signIn, signOut }), [status, account, signIn, signOut]);
+  const value = useMemo(() => ({ status, account, signIn, signInDemo, signOut }),
+    [status, account, signIn, signInDemo, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

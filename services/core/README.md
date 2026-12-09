@@ -155,7 +155,7 @@ export AVELA_JWT_SECRET=$(python -c "import secrets;print(secrets.token_urlsafe(
 
 Interactive docs: `http://127.0.0.1:8000/api/docs`. Tests: `.venv/Scripts/python.exe -m pytest -q`.
 
-Demo accounts (password from `AVELA_DEMO_PASSWORD`): `warga1`, `warga2` (residents), `petugas1` (demo-facility-001, Pekanbaru), `petugas2` (demo-facility-002, Palangka Raya), `petugas3` (demo-facility-003, Bandung). Set `AVELA_PEER_TEST_PASSWORD` before seeding to create `uji-mitra`.
+Demo accounts (password from `AVELA_DEMO_PASSWORD`): `warga1`, `warga2` (residents), `petugas1` (demo-facility-001, Pekanbaru), `petugas2` (demo-facility-002, Palangka Raya), `petugas3` (demo-facility-003, Bandung). Set `AVELA_PEER_TEST_PASSWORD` before seeding to create `uji-mitra`. With `AVELA_DEMO_LOGIN=1` the app's sign-in screen lists the five demo accounts for one-tap sign-in (`POST /api/v1/auth/demo` with only a username); `uji-mitra` always needs its password.
 
 ## Deploy on the STB
 
