@@ -50,7 +50,7 @@ A smoke forecast is not an evacuation order and does not make a route or a home 
 ## Secrets and Shared Credentials
 
 - The assignment PDF contains the class's shared Cloudflare account credentials. It is git-ignored. Do not commit it, quote the credentials, or paste them into any document, issue, or chat log.
-- In the shared account, change only Avela's own tunnels (`k01-avela`, and the `avela-int` hostname when it is created), and log out afterwards.
+- Students do not log in to the shared account; the course assistant adds Avela's tunnels (`k01-avela`, and `avela-int` on request) and sends each connector token, which stays out of Git.
 - Peer keys are shown once when created and stored hashed. Revoke a key with `python -m app.keys revoke <label>`, which deletes it.
 - Rotate `AVELA_JWT_SECRET` and the demo password if either appears in a commit, screenshot, or video. Rotate every key that was ever pasted into a chat after grading.
 - `AVELA_DEMO_LOGIN=1` lets anyone who reaches the API act as a demo account (D-43). It stays on only for grading.

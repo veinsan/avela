@@ -64,7 +64,7 @@ The file is .doc, .docx, or .pdf with a cover carrying both members' identities.
 
 - Class K01 uses `<name>.stei.fun`. Avela's gateway is `avela.stei.fun`; the optional integration host is `avela-int.stei.fun`. Do not use `api.avela.stei.fun`: the free certificate covers one subdomain level.
 - A name is 3-20 characters of lowercase letters, digits, and hyphens, and matches the repository and app name. Names are reserved through the API Registry, first come, first served.
-- The tunnel is named `k01-avela` in the class Cloudflare account. Change only this group's tunnel and hostname, keep the token out of Git, and log out afterwards.
+- The tunnel is named `k01-avela` in the class Cloudflare account. Change only this group's tunnel and hostname, keep the token out of Git, and log out afterwards. Since 18 November the course assistant adds tunnels and students do not log in; `avela-int` is requested from the assistant.
 - The Registry row lists group, class, theme, base URL, documentation, auth type, and status.
 
 ## Authentication

@@ -220,6 +220,12 @@ docker compose exec core python -c "import sqlite3; s=sqlite3.connect('/data/ave
 docker compose cp core:/data/backup.db ./avela-$(date +%Y%m%d).db
 ```
 
+Daily backups: `infra/stb/backup.sh` makes the same copy into `/root/avela-backups` and keeps seven days. Run it once by hand with `sh /www/apps/avela/infra/stb/backup.sh`, then add this line to root's crontab (`crontab -e`) so it runs every day at 03:00:
+
+```text
+0 3 * * * sh /www/apps/avela/infra/stb/backup.sh >> /var/log/avela-backup.log 2>&1
+```
+
 Restore a backup into the running database (SQLite's backup API also clears the write-ahead log), then restart:
 
 ```bash

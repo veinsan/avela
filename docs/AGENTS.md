@@ -45,7 +45,8 @@ services/core/app/     main.py (app, login, /me), care.py (reports, staff review
                        db.py (schema), errors.py, seed.py
 services/core/tests/   conftest.py, test_core.py, test_environment.py, test_exposure.py,
                        test_peer_api.py, test_facilities.py, test_result_versions.py
-infra/stb/             docker-compose.yml, nginx.conf (rate limits, security headers), .env.example
+infra/stb/             docker-compose.yml, nginx.conf (rate limits, security headers), .env.example,
+                       backup.sh (daily database backup from cron)
 docs/                  Project documents; docs/skills/ (project skills); docs/submissions/ (course files)
 scripts/               md2pdf.py (exports the testing report to PDF; READMEs stay Markdown, D-45)
 services/integration/  app/ main.py (service, push loop), upstream.py (the only network caller),

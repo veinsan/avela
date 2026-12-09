@@ -6,6 +6,8 @@ __pycache__/
 *.db-wal
 .env
 *.log
+# Release APKs go to GitHub Releases, never into the repository.
+*.apk
 # Assignment deck embeds shared course credentials; never commit it.
 /*Tugas-Besar-TST-PWAM*.pdf
 # Grading workbook lists every student's name and NIM; keep it out of the public repository.
