@@ -1,6 +1,6 @@
 # Avela Documentation
 
-**Updated:** 20 November 2026. The repository front page is [../README.md](../README.md). Documents are in English; the app's text and the DDD paper are in Indonesian.
+**Updated:** 10 December 2026. The repository front page is [../README.md](../README.md). Documents are in English; the app's text and the DDD paper are in Indonesian.
 
 ## Start Here
 
@@ -28,7 +28,7 @@ When two documents disagree, the one in this table wins and the other gets fixed
 | --- | --- |
 | [PRODUCT_FLOWS.md](PRODUCT_FLOWS.md) | Resident and staff journeys, report states, navigation, demo script |
 | [DOMAIN_MODEL.md](DOMAIN_MODEL.md) | English working copy of the paper: contexts, context map, subdomains, entities, rules |
-| [API_CONTRACT.md](API_CONTRACT.md) | Built and planned endpoints, Veriqu and FlowGanic integrations |
+| [API_CONTRACT.md](API_CONTRACT.md) | Built endpoints, response shapes, Veriqu and FlowGanic integrations; the written partner agreement is in `services/core/README.md` |
 | [DATA_SOURCES.md](DATA_SOURCES.md) | Provider choices and the remaining audit |
 | [API_RESEARCH.md](API_RESEARCH.md) | Provider requests run on 10 November |
 | [SAFETY_PRIVACY.md](SAFETY_PRIVACY.md) | Clinical boundaries, synthetic data, access, and secrets |

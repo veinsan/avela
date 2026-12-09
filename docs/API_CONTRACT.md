@@ -1,11 +1,11 @@
 # API and Integration Contracts
 
-**Updated:** 19 November 2026. Base URL after deployment: `https://avela.stei.fun`. Application endpoints use the prefix `/api/v1`. The built endpoints are also listed in `services/core/README.md`; FastAPI serves the OpenAPI document at `/api/openapi.json`, Redoc themed like the landing at `/api/docs`, Swagger UI at `/api/swagger`, and liveness at `/api/health`. The class tunnel forwards only `/api/*` to the gateway; other paths on the hostname go to the server panel.
+**Updated:** 10 December 2026. Base URL after deployment: `https://avela.stei.fun`. Application endpoints use the prefix `/api/v1`. The built endpoints are also listed in `services/core/README.md`; FastAPI serves the OpenAPI document at `/api/openapi.json`, Redoc themed like the landing at `/api/docs`, Swagger UI at `/api/swagger`, and liveness at `/api/health`. The class tunnel forwards only `/api/*` to the gateway; other paths on the hostname go to the server panel.
 
 ## Conventions
 
 - JSON bodies; timestamps in UTC ISO-8601; server-generated opaque IDs.
-- App users send `Authorization: Bearer <token>`. Other groups and the integration service send `X-API-Key`.
+- App users send `Authorization: Bearer <token>`. Other groups and the integration service send `X-API-Key`. Every data route needs one of the two; only `/api/health`, `/api/v1/auth/login`, and `/api/v1/auth/demo` are open (D-42). OpenAPI declares the token as the `HTTPBearer` scheme and the key as `APIKeyHeader`, so Swagger UI's Authorize button takes either.
 - State-changing report actions send `expectedVersion`. A stale version returns `409 VERSION_CONFLICT`.
 - A resource the caller may not see returns `404 NOT_FOUND`.
 - Lists take `limit` (1-50, default 20) and `offset`.
@@ -31,6 +31,7 @@ Codes in use: `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_REVIEW
 | --- | --- | --- |
 | `GET /health` | Anyone | Liveness |
 | `POST /api/v1/auth/login` | Anyone | Returns a bearer token valid for 12 hours |
+| `POST /api/v1/auth/demo` | Anyone, only while `AVELA_DEMO_LOGIN=1` | One-tap sign-in by username for the five demo accounts, never `uji-mitra`; `404` when off; rate limited like login (D-43) |
 | `GET /api/v1/me` | Signed in | Own profile, role, and facilities |
 | `POST /api/v1/reports` | Resident | Creates a report; requires the `Idempotency-Key` header |
 | `GET /api/v1/reports` | Resident | Own reports |
@@ -47,16 +48,16 @@ Codes in use: `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_REVIEW
 | `POST /api/v1/staff/results/{id}/corrections` | Facility staff | Drafts a correction of the latest published version as version + 1; `409` when the result is a draft, already corrected, or has an open correction (A-31) |
 | `GET /api/v1/staff/results?reportId=` | Facility staff | Every version of the report's results, drafts included |
 | `GET /api/v1/results`, `GET /api/v1/results/{id}` | Owner (published only) or facility staff | The list holds the latest published version of each result; a detail carries `version`, `previousId`, `supersededBy`, and `history` (earlier versions, newest first) |
-| `GET /api/v1/areas` | Anyone, rate limited | Lists the pilot areas |
-| `GET /api/v1/areas/{areaId}/advisory` | Anyone, rate limited | Latest snapshot with freshness, `ageMinutes`, the ISPU reference category, and the 7-day `communitySignal` |
+| `GET /api/v1/areas` | Signed in, or key with `areas:read` | Lists the three pilot areas |
+| `GET /api/v1/areas/{areaId}/advisory` | Signed in, or key with `areas:read` | Latest snapshot with freshness, `ageMinutes`, the ISPU reference category, and the 7-day `communitySignal` |
 | `PUT /api/v1/internal/areas/{areaId}/snapshot` | Integration service, scope `snapshots:write` | Stores a snapshot (A-23) |
-| `GET /api/v1/guidance` | Anyone, rate limited | Guidance items with source, version, and review status, plus emergency contacts (D-33) |
+| `GET /api/v1/guidance` | Signed in, or key with `guidance:read` | Guidance items with source, version, and review status, plus emergency contacts (D-33) |
 | `GET /api/v1/public/areas` | Peer key, scope `areas:read` | Same data as `/areas` (A-25) |
-| `GET /api/v1/public/areas/{areaId}/advisory` | Peer key, scope `areas:read` | Same data as the open advisory (A-25) |
+| `GET /api/v1/public/areas/{areaId}/advisory` | Peer key, scope `areas:read` | Same data as `/areas/{areaId}/advisory` (A-25) |
 | `GET /api/v1/public/areas/{areaId}/health-signal?days=7` | Peer key, scope `signal:read` | Daily report counts and totals per disposition; `days` 1 to 30 (A-25) |
 | `GET /api/v1/public/guidance` | Peer key, scope `guidance:read` | Avela's own guidance items with sources; no peer data (A-25) |
-| `GET /api/v1/facilities?areaId=` | Anyone, rate limited | Simulated facility directory with area, services, and opening schedule (A-30) |
-| `GET /api/v1/facilities/{id}` | Anyone, rate limited | One facility (A-30) |
+| `GET /api/v1/facilities?areaId=` | Signed in, or key with `areas:read` | Simulated facility directory with area, services, and opening schedule (A-30) |
+| `GET /api/v1/facilities/{id}` | Signed in, or key with `areas:read` | One facility (A-30) |
 
 Snapshot push body, with illustrative values. `isSynthetic` marks a hand-made test push; `value` may be null for a provider gap; `retrievedAt` more than 5 minutes in the future is rejected.
 
@@ -87,13 +88,7 @@ Report body, with fictional values. `areaId` is required (A-24):
 
 The facility must belong to the chosen area, otherwise `422 UNKNOWN_FACILITY`. `course` is `better`, `unchanged`, or `worse`. `disposition` is `self_care`, `remote_follow_up`, or `onsite_assessment`.
 
-## Planned Core Endpoints (v0.2)
-
-| Method and path | Caller | Behavior | Task |
-| --- | --- | --- | --- |
-
-Changes to built endpoints in v0.2:
-
+## Response Shapes
 
 ### Facility
 
@@ -186,20 +181,20 @@ Dates are calendar days in WIB. Cancelled reports are not counted. A hidden coun
 - Default scopes for a peer: `areas:read`, `signal:read`, `guidance:read`. Only the integration service has `snapshots:write`.
 - A missing or unknown key returns `401 UNAUTHENTICATED`. A key without the scope returns `403 FORBIDDEN`.
 - One test account, the resident `uji-mitra`, is shared with peers so they can try the app-user endpoints. Its password (`AVELA_PEER_TEST_PASSWORD`) is separate from the demo accounts'.
-- Peers request a key and report problems as GitHub issues on `veinsan/avela`. The steps, limits, and example requests are in `services/core/README.md`, the source of `README.pdf`.
+- Peers request a key and report problems as GitHub issues on `veinsan/avela`. The steps, limits, and example requests are in `services/core/README.md`; the written agreement with Veriqu and FlowGanic is its "Partner Agreements" section.
 
 ## Integration Service Endpoints
 
-Base URL `https://avela-int.stei.fun`. The app calls these; the service calls the peers.
+Base URL `https://avela-int.stei.fun` once that hostname exists (D-34); until then a quick tunnel serves Expo Go. The app calls these; the service calls the peers.
 
 | Endpoint | Function | Notes |
 | --- | --- | --- |
 | `GET /areas/{areaId}/cafes` | Cafes from Veriqu's directory in the kecamatan the area maps to (`bandung` to Coblong), at most 5, those with opening hours first | Shown in Panduan with OpenStreetMap attribution (D-41) |
 | `GET /areas/{areaId}/waste` | FlowGanic's managed waste per waste type, summed over the RW the area maps to, and the processors that serve those RW (`processors`) | Waste card on Beranda; drop-off list under the "Jangan membakar sampah" card in Panduan (D-41) |
-| `GET /guidance/recipes` | Veriqu's non-coffee drinks that carry a recipe, best rated first, at most 5 | Recipe section in Panduan; no area needed |
+| `GET /guidance/recipes` | Veriqu's non-coffee drinks that carry a recipe, best rated first, at most 5 | Recipe showcase on Beranda and recipe section in Panduan; no area needed |
 | `GET /health` | Liveness, whether the push job is on, and the last push result | Built (A-07) |
 
-The partner endpoints always answer `200` with `{source, retrievedAt, freshness, isMock, data}`. `freshness` is `fresh`, `stale` (the partner failed and this is the last good answer, with its original `retrievedAt`), or `unavailable` (`data` is null). An area the partner does not cover also carries `covered: false`. `isMock` is true while the adapter reads its fixture (D-35). An upstream call is abandoned after 10 seconds.
+The partner endpoints always answer `200` with `{source, retrievedAt, freshness, isMock, data}`. `freshness` is `fresh`, `stale` (the partner failed and this is the last good answer, with its original `retrievedAt`), or `unavailable` (`data` is null). An area the partner does not cover also carries `covered: false`. `isMock` is true while the adapter reads its fixture (D-35). An upstream call is abandoned after 10 seconds. A good answer is reused for 10 minutes, so app traffic reaches a peer at most once per answer in that window (D-46).
 
 ```json
 {"source": "FlowGanic", "retrievedAt": "2026-11-20T02:00:00Z", "freshness": "fresh", "isMock": true,
@@ -208,7 +203,7 @@ The partner endpoints always answer `200` with `{source, retrievedAt, freshness,
                           "capacityKgPerDay": 120}]}}
 ```
 
-FlowGanic's `/rekap` has no period, so `period` is null. Veriqu cafe `data` is a list of `{id, name, address, district, openingHours, wifi}`; a missing address or opening hours is null. Recipe `data` is a list of `{id, name, description, ratingSummary: {average, count}, recipe: {servings, ingredients, steps}}`; `average` is null while Veriqu has no review and `count` is null unless `VERIQU_API_KEY` is set and Veriqu has at least 5 reviews. A processor is `{id, name, wasteTypes, capacityKgPerDay}`; only those serving a mapped RW are listed. The scheduled job pushes one snapshot per area to the core every 60 minutes, with two past days and two forecast days (96 hourly points); it runs only when `AVELA_SNAPSHOT_KEY` is set.
+Avela calls FlowGanic's `/rekap` without `dari` and `sampai`, so the recap covers every confirmed pickup and `period` is null. Veriqu cafe `data` is a list of `{id, name, address, district, openingHours, wifi}`; a missing address or opening hours is null. Recipe `data` is a list of `{id, name, description, ratingSummary: {average, count}, recipe: {servings, ingredients, steps}}`; `average` is null while Veriqu has no review and `count` is null unless `VERIQU_API_KEY` is set and Veriqu has at least 5 reviews. A processor is `{id, name, wasteTypes, capacityKgPerDay}`; only those serving a mapped RW are listed. The scheduled job pushes one snapshot per area to the core every 60 minutes, with two past days and two forecast days (96 hourly points); it runs only when `AVELA_SNAPSHOT_KEY` is set.
 
 ## Peer Integrations
 
@@ -217,7 +212,7 @@ The two groups are fixed by the DDD paper (D-23); the features follow their APIs
 | Group | Their context | What Avela takes | Translation in the adapter | Feature in the app |
 | --- | --- | --- | --- | --- |
 | Veriqu (`veriqu.stei.fun`) | Direktori Kafe | Cafes in Kota Bandung from OpenStreetMap | Cafe to indoor place: name, address, kecamatan, opening hours, Wi-Fi | Indoor places in Panduan |
-| Veriqu (`veriqu.stei.fun`) | Menu | Non-coffee drinks with a recipe and a rating | Product to recipe: name, description, rating summary, servings, ingredients, steps | Recipe section in Panduan |
+| Veriqu (`veriqu.stei.fun`) | Menu | Non-coffee drinks with a recipe and a rating | Product to recipe: name, description, rating summary, servings, ingredients, steps | Recipe showcase on Beranda, recipe section in Panduan |
 | FlowGanic (`kononkatanya.stei.fun`) | Analitik dan Pelaporan | Aggregate managed waste per RW and waste type | Their RW ids (`rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`) to `bandung`; `terkelola_kg` summed per waste type; `/pengolah` filtered to the processors serving those RW | Waste card in the environment part of Beranda; drop-off list in Panduan |
 
-No resident data is sent to either group. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'` (public, no key) and `GET https://veriqu.stei.fun/api/products?filter=category='non-kopi'&sort=-rating&perPage=20` (public; with `VERIQU_API_KEY` also `GET /signals/products/{id}` for the review count), `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW, and `GET https://kononkatanya.stei.fun/api/pengolah` once, with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35).
+No resident data is sent to either group. The written agreement (endpoints, fields, call limits, contacts) is the "Partner Agreements" section of `services/core/README.md`. Avela sends `GET https://veriqu.stei.fun/api/cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'` and `GET https://veriqu.stei.fun/api/products?filter=category='non-kopi'&sort=-rating&perPage=20` (both public; with `VERIQU_API_KEY` set, every Veriqu call carries it and `GET /signals/products/{id}` adds the review count), `GET https://kononkatanya.stei.fun/api/rekap?wilayah_id=<rw>` once per RW, and `GET https://kononkatanya.stei.fun/api/pengolah` once, with `X-API-Key`. FlowGanic allows 5 requests a second per IP (burst 20). With a base URL unset, the adapter reads a fixture in the peer's own response shape (`services/integration/fixtures`), labelled `isMock` (D-35).

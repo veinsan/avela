@@ -2,7 +2,7 @@
 
 Core microservice of Avela, a mobile companion for residents in wildfire-smoke areas. It owns reports, staff review, examination results, pilot areas with pushed PM2.5 snapshots, the anonymous area health signal, guidance, and the simulated facility directory. FastAPI and SQLite in Docker on the class set-top box (STB). Coursework for II3160 and II3140, ITB, class K01. All accounts, facilities, and cases are fictional; Avela does not diagnose.
 
-This file is the source of the backend `README.pdf`; regenerate it with `scripts/md2pdf.py` after editing.
+This README is the backend documentation (architecture, endpoints, access, example requests, partner agreements). It stays in Markdown so it always matches the code (D-45).
 
 ## Base URL and Documentation
 
@@ -31,11 +31,11 @@ API Registry row: group `avela`, class K01, theme Health & Wellbeing, base URL `
                     | tunnel: cloudflared, 64 MB / 0.25 CPU                |
                     +------------------------------------------------------+
                                           ^
- Integration service (laptop, avela-int.stei.fun) -- PUT snapshot, X-API-Key snapshots:write
-   Open-Meteo PM2.5, Veriqu cafes, FlowGanic waste recap
+ Integration service (owner's laptop, off the STB) -- PUT snapshot, X-API-Key snapshots:write
+   Open-Meteo PM2.5; Veriqu cafes and recipes; FlowGanic waste recap and drop-off places
 ```
 
-The core never calls an outside API. The integration service pulls Open-Meteo every 60 minutes and pushes one snapshot per area; it also adapts the Veriqu and FlowGanic services for the app. The database port is never exposed.
+The core never calls an outside API. The integration service pulls Open-Meteo every 60 minutes and pushes one snapshot per area; it also adapts the Veriqu and FlowGanic services for the app ([README.txt](../integration/README.txt)). The database port is never exposed.
 
 ## Getting Access
 
@@ -45,6 +45,8 @@ Every data route needs either an `X-API-Key` (peer groups) or a Bearer token fro
 2. **Test account:** a resident account `uji-mitra` lets you try the app-user endpoints. Its password is sent with your key; it is separate from our demo accounts.
 
 A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope returns `403 FORBIDDEN`. `areas:read` covers `/areas`, advisories, and `/facilities`; `guidance:read` covers `/guidance`; `signal:read` covers the health signal. A peer key never reads reports, identities, or results.
+
+To try requests in Swagger UI (`/api/swagger`), press **Authorize** and paste a sign-in token under `HTTPBearer` (without the word Bearer) or a group key under `APIKeyHeader`. A token comes from `POST /api/v1/auth/login`, or from `/auth/demo` while one-tap sign-in is on.
 
 ## Limits
 
@@ -61,8 +63,9 @@ A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope 
 
 | Method and path | Actor | Purpose |
 | --- | --- | --- |
-| `GET /health`, `GET /api/health` (no `/v1`) | Public | Liveness |
-| `POST /auth/login` | Any | Returns bearer token |
+| `GET /health`, `GET /api/health` (no `/v1`) | Anyone | Liveness |
+| `POST /auth/login` | Anyone | Returns a bearer token valid for 12 hours |
+| `POST /auth/demo` | Anyone, only while `AVELA_DEMO_LOGIN=1` | One-tap sign-in by username for the five demo accounts, never `uji-mitra`; `404` when off |
 | `GET /me` | Signed in | Own profile, role, facilities |
 | `POST /reports` | Resident | Submit report; requires `Idempotency-Key` header |
 | `GET /reports`, `GET /reports/{id}` | Resident (own) / facility staff | List and detail with event timeline and exposure context |
@@ -76,10 +79,10 @@ A missing or unknown key returns `401 UNAUTHENTICATED`; a key without the scope 
 | `POST /staff/results`, `POST /staff/results/{id}/publish` | Facility staff | Draft and publish result linked to a responded report |
 | `POST /staff/results/{id}/corrections`, `GET /staff/results?reportId=` | Facility staff | Draft a correction as a new version; list a report's result versions |
 | `GET /results`, `GET /results/{id}` | Owner (published) / facility staff | Latest published versions; detail with version history |
-| `GET /areas` | Public | The two pilot areas |
-| `GET /areas/{areaId}/advisory` | Public | Latest PM2.5 snapshot: freshness (`fresh` up to 2 h, then `stale`; `unavailable` if none), ISPU reference category, 7-day community signal |
-| `GET /guidance` | Public | Protection guidance with sources and review status, emergency contacts |
-| `GET /facilities?areaId=`, `GET /facilities/{id}` | Public | Simulated facility directory with services and schedule |
+| `GET /areas` | Signed in, or key with `areas:read` | The three pilot areas |
+| `GET /areas/{areaId}/advisory` | Signed in, or key with `areas:read` | Latest PM2.5 snapshot: freshness (`fresh` up to 2 h, then `stale`; `unavailable` if none), ISPU reference category, 7-day community signal |
+| `GET /guidance` | Signed in, or key with `guidance:read` | Protection guidance with sources and review status, emergency contacts |
+| `GET /facilities?areaId=`, `GET /facilities/{id}` | Signed in, or key with `areas:read` | Simulated facility directory with services and schedule |
 | `GET /public/areas`, `GET /public/areas/{areaId}/advisory` | `X-API-Key` with `areas:read` | Areas and advisory for peer groups |
 | `GET /public/areas/{areaId}/health-signal?days=7` | `X-API-Key` with `signal:read` | Anonymous report counts per day and disposition; counts 1 to 4 are null |
 | `GET /public/guidance` | `X-API-Key` with `guidance:read` | Guidance for peer groups |
@@ -89,10 +92,16 @@ Area IDs: `pekanbaru`, `palangka-raya`, `bandung`. Full request and response sch
 
 ## Example Requests
 
-Smoke advisory for Pekanbaru (public):
+Liveness, the only route that needs no key or token besides sign-in:
 
 ```bash
-curl https://avela.stei.fun/api/v1/areas/pekanbaru/advisory
+curl https://avela.stei.fun/api/health
+```
+
+Smoke advisory for Bandung with a group key. The same call without a key answers `401 UNAUTHENTICATED`:
+
+```bash
+curl -H "X-API-Key: $AVELA_KEY" https://avela.stei.fun/api/v1/public/areas/bandung/advisory
 ```
 
 Area health signal for the last 7 days (peer key):
@@ -123,27 +132,62 @@ curl -X POST https://avela.stei.fun/api/v1/reports -H "Authorization: Bearer $TO
        "onsetAt": "2026-11-20T01:00:00Z", "course": "unchanged", "consentVersion": "demo-v1"}'
 ```
 
-Retrying with the same `Idempotency-Key` and body returns the same report (`200`); a different body under that key returns `409 IDEMPOTENCY_CONFLICT`.
+Retrying with the same `Idempotency-Key` and body returns the same report (`200`); a different body under that key returns `409 IDEMPOTENCY_CONFLICT`. The same token reads the app's data routes, for example:
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" https://avela.stei.fun/api/v1/areas/pekanbaru/advisory
+```
 
 ## Errors
 
 Every error has the shape `{"error": {"code", "message", "requestId", "retryable"}}`. State changes take `expectedVersion`; a stale version returns `409 VERSION_CONFLICT`. Another person's resource returns `404 NOT_FOUND`. Codes: `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_REVIEWER`, `NOT_FOUND`, `VALIDATION_FAILED`, `UNKNOWN_AREA`, `UNKNOWN_FACILITY`, `IDEMPOTENCY_CONFLICT`, `VERSION_CONFLICT`, `REPORT_NOT_RESPONDED`, `RATE_LIMITED`.
 
-## Partner APIs
+## Partner Agreements
 
-The two groups Avela consumes are fixed by the DDD paper; the features follow their APIs (D-41).
+Written agreement between Avela (`k01-avela`), Veriqu (`k01-Veriqu`, `https://veriqu.stei.fun/api`, docs at `/api/docs/`), and FlowGanic (`k01-kononkatanya`, `https://kononkatanya.stei.fun/api`, docs at `/api/docs`). The terms were set with both groups on 8 and 9 December 2026 and are recorded here on 10 December: the endpoints each side uses, the data format, the call limits, and the contacts. Veriqu and FlowGanic keep the same terms in their own READMEs. The features follow the partners' real APIs (D-41); both partners cover Kota Bandung only.
 
-| Field | Veriqu | FlowGanic |
+### Contacts
+
+| Group | Contact | Channel |
 | --- | --- | --- |
-| Base URL and docs | `https://veriqu.stei.fun/api`, docs at `/api/docs/` | `https://kononkatanya.stei.fun/api`, docs at `/api/docs` |
-| Their context | Direktori Kafe | Analitik dan Pelaporan |
-| Endpoint Avela calls | `GET /cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'`, public | `GET /rekap?wilayah_id=<rw>` for `rw05-lebak-siliwangi`, `rw07-lebak-gede`, `rw03-dago`, header `X-API-Key` |
-| What Avela uses | Name, address, kecamatan, opening hours, Wi-Fi; shown in Panduan for Bandung | `per_jenis.*.terkelola_kg`, summed per waste type; shown on Beranda for Bandung |
-| Call limit | Not stated; Avela caches the last good answer | 5 requests a second per IP, burst 20 |
-| What they use from Avela | To be confirmed | `/areas`, `/areas/{id}/advisory`, `/guidance`, `/facilities` (with their `X-API-Key` since 9 Dec) |
-| Mock in use | No, live since 8 Dec | No, live since 8 Dec |
+| Avela | Riantama Putra (core, keys, integration service), Mishael Gilland (app) | GitHub issues on `veinsan/avela`, first reply within 24 hours |
+| Veriqu | Shafy | GitHub issues on `nafhansa/Veriqu` |
+| FlowGanic | Bryant | GitHub issues on `tepchu/FlowGanic` |
 
-No resident data is sent to either group.
+Keys and the `uji-mitra` password travel only by direct message, never in an issue, a commit, or a screenshot.
+
+### What Avela Uses from the Partners
+
+Avela's integration service makes these calls; the app never calls a partner directly and holds no partner key.
+
+| Term | Veriqu | FlowGanic |
+| --- | --- | --- |
+| Endpoints | `GET /cafes?perPage=5&sort=-opening_hours,name&filter=area='Coblong'`; `GET /products?filter=category='non-kopi'&sort=-rating&perPage=20`; `GET /signals/products/{id}` for the drinks read, until five recipes are found | `GET /rekap?wilayah_id=<rw>` for `rw05-lebak-siliwangi`, `rw07-lebak-gede`, and `rw03-dago`; `GET /pengolah` |
+| Auth | Avela's Veriqu key in `X-API-Key` on every call (cafes and products are public; signals need the key) | Avela's FlowGanic key in `X-API-Key` (a partner key reads only `/wilayah`, `/pengolah`, `/rekap`) |
+| Fields read | Cafe `id`, `name`, `address`, `area`, `opening_hours`, `wifi`; product `id`, `title`, `description`, `category`, `rating`, `recipe.porsi`, `recipe.bahan`, `recipe.langkah`; signal `avgRating`, `reviewCount` | Rekap `per_jenis.<jenis>.terkelola_kg`, summed per waste type over the three RW; processor `id`, `nama`, `menerima_jenis`, `kapasitas_kg_per_hari`, `melayani_wilayah` |
+| Shown in the app | Panduan for Bandung: up to five cafes as indoor places, with the OpenStreetMap attribution; Beranda and Panduan: up to five drink recipes with their rating | Beranda for Bandung: managed waste per type; Panduan: drop-off places that serve those RW |
+| Call limit | Each answer is reused for 10 minutes whatever the app traffic, so at most one refresh per answer in that window: 1 cafe call, and 1 product call plus the signal calls | The same 10-minute reuse: at most 4 calls per refresh (3 rekap, 1 pengolah), far under FlowGanic's limit of 5 requests a second per client, burst 20 |
+| Partner down | Every call gives up after 10 seconds; the app gets the last good answer marked stale, or "Data mitra sedang tidak tersedia." while the rest keeps working | Same |
+| Outside Bandung | The app says "Mitra ini baru mencakup wilayah Bandung." and makes no call | Same |
+
+A fixture replaces a partner only when its base URL is unset, and then every answer says `isMock: true` (D-35). Both partners have been live since 8 December. No resident data is ever sent to a partner: the calls carry only the query parameters above.
+
+### What the Partners Use from Avela
+
+| Term | Veriqu | FlowGanic |
+| --- | --- | --- |
+| Key | `veriqu`, created 9 Dec, scopes `areas:read signal:read guidance:read` | `flowganic`, created 9 Dec, same scopes |
+| Endpoints | Offered: `GET /api/v1/public/areas`, `/public/areas/{areaId}/advisory`, `/public/areas/{areaId}/health-signal?days=7`, `/public/guidance`, and `/areas`, `/facilities`, `/guidance` with the same key. Veriqu has not yet named the ones it calls | `GET /api/v1/areas`, `/areas/{areaId}/advisory`, `/guidance`, `/facilities` |
+| Data format | JSON. Advisory: `areaId`, `freshness`, `ageMinutes`, `current {validAt, value}` in µg/m³, `category {label, mean24h}`, `series`, `communitySignal`. Health signal: `daily [{date, reportCount, suppressed}]`, `dispositions`; counts 1 to 4 are null. Guidance: items with source and review status. Facility: `id`, `name`, `areaId`, `services`, `schedule`, `isSimulated`. Full schemas at `/api/docs` | Same |
+| Call limit | 10 requests a second per client IP, burst 20, then `429 RATE_LIMITED` | Same |
+| Test account | `uji-mitra` (resident), password sent with the key | Same |
+| Revocation | `python -m app.keys revoke veriqu` stops this key only | `python -m app.keys revoke flowganic` stops this key only |
+
+A peer key never reads reports, identities, or results, and no Avela answer names a resident or links a report to a facility.
+
+### Changes and Evidence
+
+Either side announces a change to an endpoint or a field in the channel above before deploying it, and updates this agreement in the same change. Call logs and outage behavior recorded on 10 December are in [services/integration/README.txt](../integration/README.txt) under "Evidence".
 
 ## Run Locally
 

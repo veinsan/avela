@@ -5,8 +5,8 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import Depends, Header
-from fastapi.security import APIKeyHeader
+from fastapi import Depends
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 
 from .db import get_db
 from .errors import ApiError
@@ -38,12 +38,16 @@ def issue_token(account_id: str) -> str:
     return jwt.encode({"sub": account_id, "exp": exp}, _secret(), algorithm="HS256")
 
 
-def current_account(authorization: str = Header(default=""), db: sqlite3.Connection = Depends(get_db)) -> dict:
-    scheme, _, token = authorization.partition(" ")
-    if scheme.lower() != "bearer" or not token:
+# A security scheme, not a plain header parameter: Swagger UI never sends a header parameter named Authorization.
+_bearer = HTTPBearer(auto_error=False, description="Token from POST /api/v1/auth/login or /api/v1/auth/demo")
+
+
+def current_account(creds: HTTPAuthorizationCredentials | None = Depends(_bearer),
+                    db: sqlite3.Connection = Depends(get_db)) -> dict:
+    if creds is None:
         raise ApiError(401, "UNAUTHENTICATED", "Sign in is required.")
     try:
-        sub = jwt.decode(token, _secret(), algorithms=["HS256"])["sub"]
+        sub = jwt.decode(creds.credentials, _secret(), algorithms=["HS256"])["sub"]
     except jwt.PyJWTError:
         raise ApiError(401, "UNAUTHENTICATED", "Session is invalid or expired.")
     row = db.execute("SELECT id, username, role, display_name FROM accounts WHERE id = ?", (sub,)).fetchone()
@@ -90,11 +94,11 @@ def require_scope(scope: str):
 
 def account_or_key(scope: str):
     """Data routes: the Avela app sends its sign-in token, a peer group sends its X-API-Key. Nothing is open."""
-    def check(authorization: str = Header(default=""), raw: str | None = Depends(_api_key),
+    def check(creds: HTTPAuthorizationCredentials | None = Depends(_bearer), raw: str | None = Depends(_api_key),
               db: sqlite3.Connection = Depends(get_db)) -> dict:
         if raw:
             return require_scope(scope)(raw, db)
-        if authorization:
-            return current_account(authorization, db)
+        if creds:
+            return current_account(creds, db)
         raise ApiError(401, "UNAUTHENTICATED", "Send an X-API-Key header, or sign in and send the Bearer token.")
     return check

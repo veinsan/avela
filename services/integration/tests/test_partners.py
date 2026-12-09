@@ -8,6 +8,7 @@ from app.main import app
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
     partners.CACHE.clear()
+    monkeypatch.setattr(partners, "FRESH_SECONDS", 0)  # every call reaches the stub unless a test says otherwise
     for name in ("VERIQU_BASE_URL", "VERIQU_API_KEY", "FLOWGANIC_BASE_URL", "FLOWGANIC_API_KEY",
                  "FLOWGANIC_AREA_CODES", "AVELA_SNAPSHOT_KEY"):
         monkeypatch.delenv(name, raising=False)
@@ -43,6 +44,18 @@ def test_live_veriqu_asks_for_the_district_and_is_not_labelled_mock(monkeypatch)
     out = veriqu.cafes("bandung")
     assert seen == ["https://veriqu.test/api/cafes?perPage=5&sort=-opening_hours,name&filter=area%3D%27Coblong%27"]
     assert out["isMock"] is False and out["data"][0]["name"] == "Bright Cafe" and out["data"][0]["wifi"] is True
+
+
+def test_a_good_answer_is_reused_inside_the_window_so_app_traffic_never_floods_a_partner(monkeypatch):
+    monkeypatch.setattr(partners, "FRESH_SECONDS", 600)
+    seen = []
+    monkeypatch.setenv("VERIQU_BASE_URL", "https://veriqu.test/api")
+    monkeypatch.setattr(upstream, "request_json", lambda url, **_: seen.append(url) or {"items": [CAFE]})
+    answers = [veriqu.cafes("bandung") for _ in range(5)]
+    assert len(seen) == 1 and all(a == answers[0] and a["freshness"] == "fresh" for a in answers)
+    monkeypatch.setattr(partners, "FRESH_SECONDS", 0)  # window over: the next call asks the partner again
+    veriqu.cafes("bandung")
+    assert len(seen) == 2
 
 
 def test_cafes_outside_bandung_are_unavailable():

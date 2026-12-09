@@ -9,7 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import flowganic, openmeteo, veriqu
 
-logging.basicConfig(level=logging.INFO)
+# Timestamped lines are the partner call evidence in README.txt.
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s",
+                    datefmt="%Y-%m-%dT%H:%M:%S%z")
 STATE = {"lastPush": None}
 
 

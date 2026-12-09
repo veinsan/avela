@@ -5,5 +5,8 @@ __pycache__/
 *.db-shm
 *.db-wal
 .env
+*.log
 # Assignment deck embeds shared course credentials; never commit it.
 /*Tugas-Besar-TST-PWAM*.pdf
+# Grading workbook lists every student's name and NIM; keep it out of the public repository.
+/Matriks Penilaian*.xlsx

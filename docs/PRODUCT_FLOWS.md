@@ -1,12 +1,14 @@
 # Product Flows
 
-**Updated:** 17 November 2026. Stories and acceptance criteria are in [PRD.md](PRD.md). All accounts, staff, and cases in the coursework are fictional and the app says so.
+**Updated:** 10 December 2026. Stories and acceptance criteria are in [PRD.md](PRD.md). All accounts, staff, and cases in the coursework are fictional and the app says so.
 
-## Flow A: Before Exposure (resident, no account needed)
+## Flow A: Before Exposure (resident, signed in)
 
-1. The resident opens Beranda and chooses Pekanbaru or Palangka Raya in Pilih Wilayah. The app does not ask for location.
-2. Beranda shows the PM2.5 forecast for the area: value, unit, valid time, source, the label "Prakiraan model", and how old the snapshot is. Below it: the forecast for the next hours, the number of reports from the area in the last 7 days, and FlowGanic's recap of managed waste in the area with its source.
-3. The resident opens Panduan for protection guidance, each item with its source, followed, for Bandung, by cafes from Veriqu's directory as indoor places to wait out smoke.
+Every data route needs a sign-in token (D-42), so a signed-out session sees only Masuk and Darurat. In the coursework a demo account signs in with one tap (D-43).
+
+1. The resident signs in, opens Beranda, and chooses Pekanbaru, Palangka Raya, or Bandung in Pilih Wilayah. The app does not ask for location.
+2. Beranda shows the PM2.5 forecast for the area: value, unit, valid time, source, the label "Prakiraan model", and how old the snapshot is. Below it: the forecast for the next hours, the number of reports from the area in the last 7 days, FlowGanic's recap of managed waste in the area with its source, and Veriqu's drink recipes.
+3. The resident opens Panduan for protection guidance, each item with its source, followed by Veriqu's recipes and, for Bandung, by FlowGanic's drop-off places and by cafes from Veriqu's directory as indoor places to wait out smoke.
 4. Darurat is one tap away on every screen and needs no account.
 5. From Beranda the resident can start a report or open Fasilitas.
 
@@ -20,7 +22,7 @@
 
 ## Flow B: Report Symptoms from Home (resident, signed in)
 
-1. Laporan asks the resident to sign in. The screen states that staff are simulated and that sending a report is not emergency help.
+1. From Laporan the signed-in resident starts a report. The screen states that staff are simulated and that sending a report is not emergency help.
 2. Form Laporan collects the complaint, when it started, whether it is getting better, unchanged, or worse, relevant history, the area, and the facility. Errors appear next to the field and typed values are kept.
 3. The resident reviews and sends. The app sends an idempotency key, so a retry after a network failure cannot create a second report.
 4. Detail Laporan shows "Terkirim, belum ditinjau", the timeline, and the exposure context: mean and peak forecast PM2.5 for the area since the symptoms began, labelled "Prakiraan wilayah, bukan dosis pribadi".
@@ -62,8 +64,8 @@ An examination result can be drafted once the report is `responded` or `closed`.
 
 | Role | Tabs | Stack screens |
 | --- | --- | --- |
-| Signed out | Beranda, Laporan (asks to sign in), Fasilitas, Akun (sign in) | Masuk, Pilih Wilayah, Panduan, Darurat, Detail Fasilitas |
-| Resident | Beranda, Laporan, Fasilitas, Akun | The above plus Form Laporan, Detail Laporan, Hasil Pemeriksaan |
+| Signed out | None | Masuk, Darurat |
+| Resident | Beranda, Laporan, Fasilitas, Akun | Pilih Wilayah, Panduan, Darurat, Detail Fasilitas, Form Laporan, Detail Laporan, Hasil Pemeriksaan |
 | Staff | Antrean, Akun | Tinjau Laporan, Terbitkan Hasil, Darurat |
 
 This gives 15 screens (five tabs and ten stack screens) with stack and tab navigation, a login, and a validated form.
@@ -81,11 +83,11 @@ This gives 15 screens (five tabs and ten stack screens) with stack and tab navig
 
 ## Demo Script for the Video
 
-1. Signed out: Beranda for Bandung with the FlowGanic waste recap, open Panduan with Veriqu cafes, switch to Pekanbaru to show the coverage line, then Darurat.
-2. Sign in as `warga1`; submit a report; show "Terkirim, belum ditinjau" and the exposure context.
-3. Sign in as `petugas1`; claim, ask for information.
-4. As `warga1`, reply. As `petugas1`, respond with onsite assessment.
+1. Signed out: only Masuk and Darurat. Sign in with one tap as `warga1`.
+2. Beranda for Bandung: PM2.5, the FlowGanic waste recap, and Veriqu recipes. Panduan: FlowGanic drop-off places and Veriqu cafes. Switch to Pekanbaru to show the coverage line.
+3. Submit a report for Bandung (Puskesmas Simulasi Avela C); show "Terkirim, belum ditinjau" and the exposure context.
+4. Sign in as `petugas3`; claim, ask for information. As `warga1`, reply. As `petugas3`, respond with onsite assessment.
 5. As `warga1`, open Fasilitas and a facility's detail.
-6. As `petugas1`, publish a result. As `warga1`, open it.
-7. Failures: stop the integration service to show a stale advisory and the partner-unavailable sections; sign in as `warga2` and show that `warga1`'s report is not found; show a `petugas2` queue without the report.
-8. From a terminal: call the health signal with a peer key, then without one.
+6. As `petugas3`, publish a result. As `warga1`, open it.
+7. Failures: stop the integration service to show the partner-unavailable sections while the rest works; sign in as `warga2` and show that `warga1`'s report is not found; show a `petugas2` queue without the report.
+8. From a terminal: call the health signal with a peer key, then without one (401); call the integration service's waste endpoint and show its `partner=FlowGanic ... result=ok` log line.

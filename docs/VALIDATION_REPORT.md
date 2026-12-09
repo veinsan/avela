@@ -1,10 +1,25 @@
 # Documentation Validation Report
 
-**Date:** 20 November 2026 for the latest revision; earlier sections keep their own dates and describe the repository as it was then.
+**Date:** 10 December 2026 for the latest revision; earlier sections keep their own dates and describe the repository as it was then.
 
 **Scope:** Documentation checks. The only code check is the existing core test suite.
 
-## Latest Revision: Alignment with the Udara Terang Redesign (20 November 2026)
+## Latest Revision: Review Against the Deck and the Grading Workbook (10 December 2026)
+
+The repository was read against the 28-slide deck and the courses' grading workbook before the graded session. Findings and fixes:
+
+- The core README's example advisory call answered 401 since D-42, and the README and API_CONTRACT still called `/areas`, the advisory, `/guidance`, and `/facilities` open. Both now say a token or a key is needed, list `/auth/demo`, and give working examples.
+- Swagger UI dropped the sign-in token, because the core read it as a plain header parameter named Authorization, which Swagger UI never sends (checked in the bundle `/api/swagger` loads). The token is now an `HTTPBearer` scheme; `test_swagger_can_send_the_sign_in_token` covers it.
+- The written partner agreement (slide 14, rule 3; TST-5) had been dropped from COURSE_REQUIREMENTS on 9 Dec. It is back as C-16 and written in `services/core/README.md` ("Partner Agreements"): contacts, endpoints both ways, fields, call limits, outage behavior.
+- The integration service sent every app request to the partners. A good answer is now reused for 10 minutes (D-46), which is the agreement's call limit. Live call logs and an outage check are in `services/integration/README.txt`; the service log now carries timestamps.
+- README.pdf is dropped at the owner's request (D-45). References in the READMEs, ARCHITECTURE, COURSE_REQUIREMENTS, TEST_PLAN, TODO, API_CONTRACT, AGENTS, and `scripts/md2pdf.py` now point to the Markdown.
+- Stale statements were fixed: two pilot areas, Veriqu "products", partners on fixtures, test counts, the signed-out navigation, the demo script, and the integration URL that is not created yet. COURSE_REQUIREMENTS now carries the workbook's weights. DECISIONS gains D-42 to D-46 and Q-14.
+
+Checks run: core `pytest -q` 31 passed; integration `pytest -q` 24 passed; `npm test` 48 passed with 3 opt-in tests skipped; `npx expo export --platform android` builds; 29 Markdown files, 0 broken relative links or anchors; HTTPS checks on the STB.
+
+Left open for the owner: Q-14 (the example facility distance, below); the `avela-int` hostname, the APK, and the GitHub Release (A-14); the partners copying the agreement into their READMEs; a core redeploy for the Swagger fix.
+
+## Earlier Revision: Alignment with the Udara Terang Redesign (20 November 2026)
 
 Mishael's light redesign (D-37, PR #11) replaced the dark D-36 palette in the app, DESIGN's tokens, AGENTS, and DECISIONS. The rest of the documents were checked against the merged code and aligned:
 

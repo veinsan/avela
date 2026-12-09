@@ -1,6 +1,6 @@
 # TST and PWAM Coursework Requirements
 
-**Source:** the 28-page assignment deck (S-01 in [REFERENCES.md](REFERENCES.md)), re-read in full on 12 November 2026. Later official instructions from either course override this reading. The deck's shared account credentials are not copied here.
+**Source:** the 28-page assignment deck (S-01 in [REFERENCES.md](REFERENCES.md)), re-read in full on 12 November 2026, and the courses' grading workbook ("Matriks Penilaian Individu", read on 10 December 2026; not tracked because it lists every student). Later official instructions from either course override this reading. The deck's shared account credentials are not copied here.
 
 ## Requirements and Evidence
 
@@ -17,10 +17,11 @@
 | C-09 | Loading, error, empty, and peer-outage states; the app does not crash | 22 | A-12 | Failure demonstrations in the test table and video |
 | C-10 | Testing report: Jest unit tests and a functional test table that includes API integration tests | 22 | A-28 | Testing report PDF |
 | C-11 | `Aplikasi_Release.apk` built with EAS, themed icon and splash, HTTPS API URLs | 22 | A-14 | APK file in the app repository |
-| C-12 | Backend repository with README.pdf (architecture, endpoint list, how to get access, example requests); integration service with README.txt | 20-21, 26 | A-18, A-15 | Both files |
+| C-12 | Backend repository with a README (architecture, endpoint list, how to get access, example requests); integration service with README.txt. The deck names README.pdf; Avela keeps the README in Markdown (D-45) | 20-21, 26 | A-18, A-15 | `services/core/README.md`, `services/integration/README.txt` |
 | C-13 | YouTube video with both members presenting: the services, the integration, and a response to the two chosen groups' designs | 21, 26 | A-15 | Video link |
 | C-14 | All final links in Edunex; URLs still live when graded | 26 | A-15, A-29 | Submission confirmation; health-check log |
 | C-15 | Peer assessment: other groups rate how easy Avela's API is to use (documentation, uptime, replies to issues) | 25 | A-18, A-29 | Issue replies within 24 hours; uptime log |
+| C-16 | Written agreement with each partner group, recorded in the READMEs of both groups: endpoints used, data format, call limit, and contact | 14 | A-03, A-10 | "Partner Agreements" in `services/core/README.md`; the same terms in Veriqu's and FlowGanic's READMEs |
 | C-17 | App repository README with run steps and a demo account | 22 | A-15 | README in the app directory |
 
 One repository and one demo serve both courses (slide 4). Avela keeps the backend and the app in one repository.
@@ -78,19 +79,29 @@ Authentication and authorization in the microservice earn the TST bonus. The cor
 
 ## Grading Map
 
-The deck calls these weights proposed.
+The grading workbook replaces the deck's proposed weights. Each member is graded alone: a 5-minute talk, stopped at 5:00, then 5 minutes of questions (both courses share one session). Every criterion is scored 0 to 4 and weighted. Product criteria are graded per group and multiplied by each member's contribution factor, judged from GitHub history and peer review against the member's role: A, backend and business; B, mobile developer.
 
-| Course | Component | Weight | Avela work |
+| Course | Criterion | Weight | Avela work |
 | --- | --- | --- | --- |
-| TST | DDD paper | 25% | A-16 |
-| TST | Microservice, Docker, STB deployment | 30% | A-06 to A-09, A-23 to A-25, A-04, A-13 |
-| TST | Integration with two groups and the new service | 25% | A-03, A-07, A-10 |
-| TST | README and video | 20% | A-18, A-15 |
-| TST | Bonus: authentication and authorization | +10% | A-06, A-25 |
-| PWAM | Functionality and API integration in the app | 35% | A-26, A-27, A-10 |
-| PWAM | Appearance and ease of use | 15% | A-05, A-12, DESIGN |
-| PWAM | Code quality, testing, debugging | 20% | A-28 |
-| PWAM | Branding, release APK, README | 15% | A-14, A-15 |
-| PWAM | Demo and video | 15% | A-15 |
+| TST | TST-1 System description and requirements | 10% | A-16 |
+| TST | TST-2 Bounded contexts and subdomains | 10% | A-16 |
+| TST | TST-3 Scenarios and technology choice, including the response to two groups' designs | 10% | A-16, README, video (A-15) |
+| TST | TST-4 Microservice and deployment on the STB | 20% | A-04, A-06 to A-09, A-13, A-23 to A-25 |
+| TST | TST-5 Integration with two groups and the new service: real use, written agreement, resilience, call evidence | 20% | A-03, A-07, A-10, C-16 |
+| TST | TST-6 API contract, documentation, Registry, video | 10% | A-18, A-15 |
+| TST | Talk: content 4, live demo on the public URL with one flow through another group's API 3, delivery and timing 3 | 10% | Each member |
+| TST | Questions: own implementation 6, scenarios and the whole system 4 | 10% | Each member |
+| TST | Bonus: user JWT, revocable key per group, authorization per role | +10% | A-06, A-25, D-42 |
+| PWAM | PW-1 User needs: stories, functional and non-functional requirements, screen flow | 10% | PRD, A-16 |
+| PWAM | PW-2 Features, navigation, login, validated form | 15% | A-05, A-26, A-27 |
+| PWAM | PW-3 API integration, own service and two groups | 15% | A-10 |
+| PWAM | PW-4 Resilience and non-functional needs | 10% | A-12 |
+| PWAM | PW-5 Look and ease of use | 10% | DESIGN |
+| PWAM | PW-6 Code quality, testing, debugging | 10% | A-28 |
+| PWAM | PW-7 Branding, release APK, README, video | 10% | A-14, A-15 |
+| PWAM | Talk: content 4, demo from the release APK with two groups' data and one handled failure 3, delivery and timing 3 | 10% | Each member |
+| PWAM | Questions: own implementation 6, design decisions and the whole system 4 | 10% | Each member |
+
+A demo in Expo Go counts as development mode and scores at most 2 of 4 on the PWAM demo criterion.
 
 An AI API is allowed if it is called from the backend or the integration service with its key in `.env`. Avela's MVP does not use one.

@@ -1,6 +1,6 @@
 # Architecture and Implementation Plan
 
-**Updated:** 19 November 2026. Scope comes from [PRD.md](PRD.md); decisions are in [DECISIONS.md](DECISIONS.md).
+**Updated:** 10 December 2026. Scope comes from [PRD.md](PRD.md); decisions are in [DECISIONS.md](DECISIONS.md).
 
 ## Technical Stack
 
@@ -8,11 +8,11 @@
 | --- | --- | --- |
 | Core service | Python 3.12, FastAPI 0.162.4, uvicorn 0.54.0, PyJWT 2.15.1 | Built in `services/core` |
 | Core database | SQLite in WAL mode on a Docker volume | Built |
-| Core tests | pytest 9.2.0 with httpx 0.28.1 | 26 tests pass |
+| Core tests | pytest 9.2.0 with httpx 0.28.1 | 31 tests pass |
 | Python tooling | uv for the virtual environment and installs | In use |
 | Gateway | Nginx 1.28 alpine with rate limits | Running on the STB, local check on port 8081 |
 | Public access | Cloudflare Tunnel `k01-avela` to `https://avela.stei.fun` | Live: the class route sends `/api/*` to the gateway |
-| Integration service | FastAPI, same versions, on the owner's laptop at `https://avela-int.stei.fun` (D-34) | Built in `services/integration`: snapshot push job, Veriqu and FlowGanic adapters on labelled fixtures |
+| Integration service | FastAPI, same versions, on the owner's laptop; public at `https://avela-int.stei.fun` once that hostname exists (D-34) | Built in `services/integration`: snapshot push job; Veriqu and FlowGanic adapters live since 8 Dec (D-41), answers reused for 10 minutes (D-46); 24 tests pass |
 | PM2.5 source | Open-Meteo Air Quality, `cams_global` domain | Probed on 10 Nov |
 | Mobile app | React Native with Expo SDK 58, React Navigation 7 (stack and bottom tabs), React Context | Built in `apps/mobile`: 15 screens on the light udara terang design (D-37); versions pinned in `package.json` |
 | Mobile language | JavaScript with `ApiService.js` | Confirmed (D-28) |
@@ -24,12 +24,12 @@
 ```text
                          Resident and staff app (Expo APK)
                            |                         |
-                 JWT / open endpoints          products, waste recap
+                   JWT bearer token            cafes, recipes, waste
                            v                         v
   +---------------- STB (Docker) ---------------+   Integration service (off STB)
   | tunnel -> gateway (Nginx) -> core (FastAPI) |     |-- Open-Meteo Air Quality
-  |                               |             |     |-- Veriqu (product catalogue)
-  |                            SQLite volume    |     |-- FlowGanic (waste recap)
+  |                               |             |     |-- Veriqu (cafes, recipes)
+  |                            SQLite volume    |     |-- FlowGanic (waste recap, drop-off places)
   +---------------------------------------------+     |
         ^                         ^                   |
         | X-API-Key               +--- PUT snapshot --+
@@ -43,7 +43,7 @@ Owns everything that needs authorization or domain rules. It never calls an outs
 - **Identity and access:** login, JWT sessions, resident and staff roles, facility membership, peer API keys.
 - **Care coordination:** symptom reports, the review state machine, events, exposure context.
 - **Examination results:** draft and publish, linked to a responded report.
-- **Areas:** the two pilot areas and the PM2.5 snapshots pushed for them.
+- **Areas:** the three pilot areas (Pekanbaru, Palangka Raya, Bandung) and the PM2.5 snapshots pushed for them.
 - **Area health signal:** read-only aggregate of reports per area.
 - **Guidance:** versioned guidance items with source and review status, shipped with the service.
 - **Facility directory:** simulated facilities with services and opening schedule (D-24).
@@ -52,13 +52,13 @@ Owns everything that needs authorization or domain rules. It never calls an outs
 ### Integration service outside the STB
 
 - Fetches Open-Meteo for each pilot area on a schedule and pushes the snapshot to the core.
-- Calls Veriqu (products) and FlowGanic (waste recap) through one adapter each and translates their models into Avela's terms, including FlowGanic's area codes (D-23).
-- Stops waiting after 10 seconds, caches the last good answer, and labels it stale.
+- Calls Veriqu (cafes, recipes) and FlowGanic (waste recap, drop-off places) through one adapter each and translates their models into Avela's terms, including FlowGanic's RW codes (D-41). The terms are the written agreement in `services/core/README.md`.
+- Stops waiting after 10 seconds, reuses a good answer for 10 minutes (D-46), and serves the last good answer marked stale when a partner fails.
 - Holds peer and service keys in its own `.env`. No key ships in the APK.
 
 ### Mobile app
 
-One APK. After login, the role decides the tabs.
+One APK. Signed out, it offers only Masuk and Darurat, because every data route needs a token (D-42). After login, the role decides the tabs.
 
 - Resident tabs: Beranda, Laporan, Fasilitas, Akun.
 - Staff tabs: Antrean, Akun.
@@ -121,7 +121,7 @@ Tracks: TST (backend, graded in II3160), PWAM (mobile, graded in II3140), Both. 
 | A-01 | Select workflow and demo boundary | Both | A-00 | Workflow, pilot areas, staff surface, and simulated staffing are recorded as confirmed decisions. |
 | A-21 | Realign documentation with decisions and built code | Both | A-01 | No document says the stack or workflow is undecided; link, token, and task-ID checks pass. |
 | A-22 | Reserve the Registry name and commit the baseline | Both | A-21 | `avela` is reserved in the class API Registry; `services/`, `infra/`, and `docs/` are committed; the assignment PDF is not tracked. |
-| A-03 | Agree peer integrations | Both | - | Veriqu, FlowGanic, and one backup each have a written contract: endpoints, schema, rate limit, contact, test access. FlowGanic's codes for both pilot areas are agreed. Contracts by 23 Nov. |
+| A-03 | Agree peer integrations | Both | - | Veriqu and FlowGanic each have a written agreement in the READMEs of both groups: endpoints, data format, call limit, contact (C-16). FlowGanic's RW codes for Bandung are agreed. |
 | A-04 | Validate the stack on the STB | TST | A-22 | The core image builds and starts on the STB; `docker stats` shows it inside its limits; data survives `docker compose restart`. |
 
 ### M1: DDD paper, core v0.2, app skeleton, by 16 November
@@ -144,16 +144,16 @@ The paper was submitted on 16 November. The other M1 steps are due with M2.
 | ID | Step | Track | Depends on | Completion criteria |
 | --- | --- | --- | --- | --- |
 | A-13 | Deploy the core on the STB | TST | A-04, A-25 | `https://avela.stei.fun/api/health` returns 200; limits are set; a burst gets 429; a backup is restored once. |
-| A-18 | Publish to the Registry and give peers access | TST | A-13 | The Registry row has the base URL, documentation link, and auth type; Swagger UI is public; a README.pdf draft lists endpoints and how to get a key; a test account exists. |
+| A-18 | Publish to the Registry and give peers access | TST | A-13 | The Registry row has the base URL, documentation link, and auth type; Swagger UI is public; `services/core/README.md` lists endpoints and how to get a key; a test account exists. |
 | A-02 | Finish the data audit | TST | - | BMKG codes for both areas are verified or the weather panel is dropped; Open-Meteo quota fits the push schedule; ISPU breakpoints are sourced (D-29). |
-| A-07 | Environmental context end to end | Both | A-02, A-05, A-23 | The integration service pushes snapshots for both areas on a schedule; Beranda shows fresh, stale, and unavailable states with source and time. |
+| A-07 | Environmental context end to end | Both | A-02, A-05, A-23 | The integration service pushes snapshots for every pilot area on a schedule; Beranda shows fresh, stale, and unavailable states with source and time. |
 | A-26 | Resident report flow in the app | PWAM | A-05, A-24 | Form validation, submit with retry, report list, detail with timeline and exposure context, reply to an information request, cancel, result view, and update markers work against the deployed core. |
 
 ### M3: Peer integration, staff screens, resilience, by 6 December
 
 | ID | Step | Track | Depends on | Completion criteria |
 | --- | --- | --- | --- | --- |
-| A-10 | Integrate Veriqu and FlowGanic | Both | A-03, A-07 | Veriqu products appear in Panduan and FlowGanic's waste recap on Beranda, each naming its source; request logs are captured; with either peer down the app shows an unavailable state and keeps working. |
+| A-10 | Integrate Veriqu and FlowGanic | Both | A-03, A-07 | Veriqu cafes and recipes and FlowGanic's waste recap and drop-off places appear in the app, each naming its source; request logs are captured in `README.txt`; with either peer down the app shows an unavailable state and keeps working. |
 | A-27 | Staff screens in the app | PWAM | A-05, A-09 | A staff account reviews a report end to end on a device: queue, claim, ask, respond, close, publish result. |
 | A-12 | Guidance, emergency screen, failure states | PWAM | A-07, A-26 | Guidance shows sources; the emergency screen opens signed out; every data screen has loading, empty, error, and stale states. |
 | A-28 | Mobile test suite and test table | PWAM | A-10, A-26, A-27 | Jest unit tests cover `ApiService.js`, validation, and state mapping; the functional and integration test table is filled with results. |
@@ -166,6 +166,6 @@ The paper was submitted on 16 November. The other M1 steps are due with M2.
 | ID | Step | Track | Depends on | Completion criteria |
 | --- | --- | --- | --- | --- |
 | A-14 | Release and test the APK | PWAM | A-12, A-13, A-28 | `Aplikasi_Release.apk` from EAS, with icon and splash, installs on a device and passes the demo script over HTTPS. |
-| A-15 | Assemble the submission | Both | A-14, A-16, A-18 | README.pdf, README.txt, testing report PDF, repository README with run steps and demo accounts, and the YouTube video are linked in Edunex. Internal freeze on 11 Dec. |
+| A-15 | Assemble the submission | Both | A-14, A-16, A-18 | `services/core/README.md`, README.txt, testing report PDF, repository README with run steps and demo accounts, and the YouTube video are linked in Edunex. Internal freeze on 11 Dec. |
 
 A-17 (scope-freeze gate) is retired; the decisions of 12 November replace it.

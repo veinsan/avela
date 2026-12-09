@@ -1,17 +1,17 @@
 # Test Plan
 
-**Updated:** 19 November 2026. Core tests exist and pass (26 of 26, `pytest -q` in `services/core`). No mobile or integration tests exist yet.
+**Updated:** 10 December 2026. Core 31, integration service 24, and app 48 tests pass; results are in [TESTING_REPORT.md](TESTING_REPORT.md).
 
 ## Layers
 
 | Layer | Tool | Where | State |
 | --- | --- | --- | --- |
-| Core API | pytest with FastAPI TestClient on a temporary database | `services/core/tests` | 26 tests pass |
-| Integration service | pytest with stubbed upstream responses | `services/integration/tests` | 15 tests pass (A-07, A-10) |
-| Mobile unit | Jest with `jest-expo` | `apps/mobile/__tests__` | 25 tests pass (A-05, A-12, A-26, A-27) |
+| Core API | pytest with FastAPI TestClient on a temporary database | `services/core/tests` | 31 tests pass |
+| Integration service | pytest with stubbed upstream responses | `services/integration/tests` | 24 tests pass (A-07, A-10) |
+| Mobile unit | Jest with `jest-expo` | `apps/mobile/__tests__` | 48 tests pass (A-05, A-12, A-26, A-27) |
 | Mobile API integration | Jest driving `ApiService.js` against running services | `apps/mobile/__tests__/api.integration.test.js` | 3 pass against local services (A-28) |
 | Functional and integration table | Manual steps on the installed APK against deployed services | [TESTING_REPORT.md](TESTING_REPORT.md), exported to PDF | Table written; device columns pending (A-14) |
-| Deployment | Commands on the STB | Evidence in README.pdf | Planned (A-13) |
+| Deployment | Commands on the STB | Evidence in [TODO.md](TODO.md) A-13 and `services/core/README.md` | Done 19 Nov; HTTPS rechecked 10 Dec |
 
 ## Acceptance Scenarios
 
@@ -19,7 +19,7 @@ Status: Pass (automated test passes), Partial, Planned, Out of scope.
 
 | ID | Scenario and expected result | Requirement | Status |
 | --- | --- | --- | --- |
-| T-01 | The resident picks an area from the pilot list; no location permission is requested. | US-01 | Partial: Pilih Wilayah lists the two areas with an offline fallback; `app.json` declares no location permission; device check in A-14 |
+| T-01 | The resident picks an area from the pilot list; no location permission is requested. | US-01 | Partial: Pilih Wilayah lists the three areas with an offline fallback; `app.json` declares no location permission; device check in A-14 |
 | T-02 | No snapshot: advisory is unavailable and shows no value. | US-01, NFR-04 | Pass (API): `test_areas_seeded_and_advisory_unavailable_without_snapshot`; Beranda shows no value and no category (manual check in A-14) |
 | T-03 | Advisory shows source, unit, valid time, and snapshot age. | FR-02 | Pass (API): `test_pushed_snapshot_feeds_advisory`; Beranda shows all four (manual check in A-14) |
 | T-04 | The emergency screen opens signed out, without a report. | US-05 | Pass: `the emergency screen needs no data and lists 119 and 112` |
@@ -32,7 +32,7 @@ Status: Pass (automated test passes), Partial, Planned, Out of scope.
 | T-11 | A submitted report never appears as reviewed. | US-05, G-03 | Pass: API state, `a submitted report never reads as reviewed`; screen copy audit in A-28 |
 | T-12 | A published result reaches only the report's owner; a draft stays hidden. | US-08 | Pass: `test_full_review_cycle_and_result_delivery` |
 | T-13 | Attachment upload fails or is skipped: the report still works. | FR-05 | Out of scope |
-| T-14 | Veriqu products show in Panduan and FlowGanic's waste recap on Beranda, each with its source and a request log. | FR-10, US-02, US-13 | Partial: screens and adapters built on labelled fixtures; live calls and logs wait on A-03 |
+| T-14 | Veriqu cafes and recipes show in Panduan (recipes also on Beranda), FlowGanic's waste recap on Beranda and its drop-off places in Panduan, each with its source and a request log. | FR-10, US-02, US-13 | Pass (live): adapters called both partners on 10 Dec, log lines in `services/integration/README.txt`; screens shown in the 9 Dec web walkthrough; device check in A-14 |
 | T-15 | Peer timeout, 429, or malformed body: the app shows an unavailable state and keeps working. | NFR-04 | Pass: `test_veriqu_failure_serves_last_good_answer_as_stale_or_unavailable`, `a partner outage becomes an unavailable envelope instead of an error`, `a partner outage collapses to one line and hides the content` |
 | T-16 | STB restart keeps the database; limits are set; no outbound provider call from the core. | NFR-03 | Pass on the STB 19 Nov: data intact after restart and restore, `docker stats` inside every limit, snapshots arrive by push only |
 | T-17 | HTTPS works; a burst gets 429; no secret is in the APK or the repository. | NFR-08 | Partial: HTTPS and 429 pass on `avela.stei.fun` (19 Nov); repository scan clean; APK check in A-14 |
@@ -47,13 +47,15 @@ Status: Pass (automated test passes), Partial, Planned, Out of scope.
 | T-27 | A report submitted with no snapshot saves with a null exposure context and a reason. | US-10 | Pass: `test_report_without_snapshot_still_saves` |
 | T-28 | A snapshot push without the `snapshots:write` scope is rejected. | FR-15 | Pass: `test_snapshot_push_requires_scoped_key` |
 | T-29 | The health signal hides counts from 1 to 4, leaves out cancelled reports, and returns no text, account, or facility. | US-11, NFR-10 | Pass: `test_health_signal_hides_small_counts_and_cancelled_reports` |
-| T-30 | Public endpoints: no key gives 401, a key without the scope gives 403, a valid key gives 200. | US-09 | Pass: `test_public_endpoints_need_a_scoped_key` |
+| T-30 | Public endpoints: no key gives 401, a key without the scope gives 403, a valid key gives 200. Every data route needs a token or a key (D-42). | US-09 | Pass: `test_public_endpoints_need_a_scoped_key`, `test_data_routes_need_a_token_or_a_key` |
 | T-31 | A snapshot older than 2 hours is marked stale in the advisory and on Beranda. | US-01 | Partial: API passes `test_old_snapshot_is_stale_and_keys_are_stored_hashed`; Beranda shows "Data tersimpan" (manual check in A-14) |
 | T-32 | A staff account completes queue, claim, ask, respond, close, and publish result on a device. | US-06, FR-16 | Partial: screens built; action rules pass `staff see only the actions valid for the state and their role in it`; device run in A-14 |
 | T-33 | A resident account never sees the staff tabs; a staff account cannot open Form Laporan. | FR-16 | Pass: `residents and staff get separate tab sets`; the API also refuses a staff report (`test_report_validation`) |
 | T-34 | Correcting a published result creates a new version; the owner reads the latest and the earlier one. | US-08, FR-09 | Pass (API): `test_correction_is_a_new_version_and_the_old_one_stays_readable`; screen in A-26 |
 | T-35 | A FlowGanic area code maps to the right pilot area; an unmapped code is dropped, not guessed. | US-13 | Pass: `test_waste_recap_sums_the_mapped_rw_per_type` with FlowGanic's real RW codes (D-41) |
 | T-36 | The Laporan tab shows an update marker after a state change or a new result. | FR-17 | Partial: `update markers compare against the last time Laporan was opened`; device check in A-14 |
+| T-37 | Swagger UI can authorize with a sign-in token or a group key: OpenAPI declares `HTTPBearer` and `APIKeyHeader`. | US-09 | Pass: `test_swagger_can_send_the_sign_in_token` |
+| T-38 | A partner answer is reused for 10 minutes, so repeated app requests make one partner call. | NFR-05, C-16 | Pass: `test_a_good_answer_is_reused_inside_the_window_so_app_traffic_never_floods_a_partner` |
 
 T-22 (BMKG code mapping) applies only if the weather panel is built.
 
