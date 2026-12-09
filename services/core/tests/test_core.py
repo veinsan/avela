@@ -127,6 +127,18 @@ def test_docs_pages(client):
     assert "/api/docs" not in client.get("/api/openapi.json").json()["paths"]
 
 
+def test_swagger_can_send_the_sign_in_token(client, auth):
+    # Swagger UI drops a header parameter named Authorization, so the token must be a security scheme.
+    spec = client.get("/api/openapi.json").json()
+    assert {"HTTPBearer", "APIKeyHeader"} <= spec["components"]["securitySchemes"].keys()
+    assert spec["paths"]["/api/v1/me"]["get"]["security"] == [{"HTTPBearer": []}]
+    assert {"HTTPBearer": []} in spec["paths"]["/api/v1/areas"]["get"]["security"]
+    assert all(p["name"].lower() != "authorization"
+               for ops in spec["paths"].values() for op in ops.values() for p in op.get("parameters", []))
+    assert client.get("/api/v1/me", headers={"Authorization": "Basic d2FyZ2ExOng="}).status_code == 401
+    assert client.get("/api/v1/me", headers=auth("warga1")).json()["username"] == "warga1"
+
+
 def test_cors_is_off_unless_configured(client):
     r = client.get("/api/health", headers={"Origin": "http://localhost:8081"})
     assert "access-control-allow-origin" not in r.headers
