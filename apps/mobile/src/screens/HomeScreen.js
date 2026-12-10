@@ -401,14 +401,14 @@ export default function HomeScreen({ navigation }) {
 
       <Section title="Pengelolaan sampah di wilayah ini">
         <PartnerSection envelope={waste.data} loading={waste.loading} isEmpty={!wasteItems.length}>
-          <WasteCard area={area} envelope={waste.data} onOpenDropoff={() => navigation.navigate('Panduan')} />
+          <WasteCard area={area} envelope={waste.data} onOpenDropoff={() => navigation.navigate('Panduan', { focus: 'dropoff' })} />
         </PartnerSection>
       </Section>
 
       <Section title="Resep untuk di rumah">
         <PartnerSection envelope={recipes.data} loading={recipes.loading}
           isEmpty={!(recipes.data && recipes.data.data && recipes.data.data.length)}>
-          <RecipeShowcase envelope={recipes.data} onOpen={() => navigation.navigate('Panduan')} />
+          <RecipeShowcase envelope={recipes.data} onOpen={() => navigation.navigate('Panduan', { focus: 'recipes' })} />
         </PartnerSection>
       </Section>
 

@@ -61,8 +61,9 @@ export function Section({ title, action, children, style }) {
   return (
     <View style={[{ marginTop: spacing.xxl, gap: spacing.md }, style]}>
       {title ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md }}>
-          <AppText variant="title" accessibilityRole="header" style={{ flexGrow: 1, flexShrink: 1, flexBasis: '60%' }}>
+        // The action sits under the title: beside it, a long partner badge squeezed the title to one letter per line on iOS.
+        <View style={{ alignItems: 'flex-start', gap: spacing.sm }}>
+          <AppText variant="title" accessibilityRole="header" style={{ alignSelf: 'stretch' }}>
             {title}
           </AppText>
           {action}
