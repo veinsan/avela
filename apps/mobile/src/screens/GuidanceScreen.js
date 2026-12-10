@@ -12,7 +12,6 @@ import { osmHours } from '../utils/format';
 import { spacing } from '../theme';
 
 const REVIEW = { unreviewed: 'Belum ditinjau tenaga kesehatan', reviewed: 'Sudah ditinjau' };
-const BURN_ITEM_ID = 'jangan-bakar-sampah';
 
 const kinds = (list) => list.map((k) => k[0].toUpperCase() + k.slice(1)).join(', ');
 
@@ -166,13 +165,23 @@ export default function GuidanceScreen({ navigation, route }) {
             </AppText>
           </View>
         </Section>
-        {item.id === BURN_ITEM_ID && focus !== 'dropoff' ? (
-          <DropoffSection area={area} waste={waste} onPickArea={() => navigation.navigate('PilihWilayah')} />
-        ) : null}
         </Fragment>
       ))}
 
+      {/* Partner data below a clear break, so it never reads as part of the Kemenkes guidance. */}
+      <View style={{ marginTop: spacing.xxl, gap: spacing.sm }}>
+        <Divider />
+        <AppText variant="headline" accessibilityRole="header" style={{ marginTop: spacing.lg }}>Dari mitra</AppText>
+        <AppText color="textMuted">
+          Data dari kelompok lain yang melengkapi panduan di atas, diambil lewat layanan integrasi. Bukan bagian dari
+          publikasi Kementerian Kesehatan.
+        </AppText>
+      </View>
+
       {focus !== 'recipes' ? <RecipeSection recipes={recipes} /> : null}
+      {focus !== 'dropoff' ? (
+        <DropoffSection area={area} waste={waste} onPickArea={() => navigation.navigate('PilihWilayah')} />
+      ) : null}
 
       {area ? (
         <Section title="Tempat menunggu di dalam ruangan"
