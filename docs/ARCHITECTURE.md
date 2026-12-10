@@ -165,7 +165,7 @@ The paper was submitted on 16 November. The other M1 steps are due with M2.
 
 | ID | Step | Track | Depends on | Completion criteria |
 | --- | --- | --- | --- | --- |
-| A-14 | Release and test the APK | PWAM | A-12, A-13, A-28 | `Aplikasi_Release.apk` from EAS, with icon and splash, installs on a device and passes the demo script over HTTPS. |
+| A-14 | Release and test the APK | PWAM | A-12, A-13, A-28 | The release APK from EAS (`avela-v0.2.0.apk`, the course's `Aplikasi_Release.apk`, D-47), with icon and splash, installs on a device and passes the demo script over HTTPS. |
 | A-15 | Assemble the submission | Both | A-14, A-16, A-18 | `services/core/README.md`, README.txt, testing report PDF, repository README with run steps and demo accounts, and the YouTube video are linked in Edunex. Internal freeze on 11 Dec. |
 
 A-17 (scope-freeze gate) is retired; the decisions of 12 November replace it.

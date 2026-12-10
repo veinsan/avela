@@ -23,7 +23,7 @@ Veriqu and FlowGanic (`kononkatanya.stei.fun`) are the partner groups in the DDD
 
 ## Screenshot or Demo
 
-Landing page: [avela-mu.vercel.app](https://avela-mu.vercel.app). The core runs on the class set-top box behind `https://avela.stei.fun/api/`; documentation is at [avela.stei.fun/api/docs](https://avela.stei.fun/api/docs), and Swagger UI at [avela.stei.fun/api/swagger](https://avela.stei.fun/api/swagger) tries requests after Authorize with a sign-in token or a group key. App screenshots and the video come with the release APK (A-14, A-15).
+Landing page: [avela-mu.vercel.app](https://avela-mu.vercel.app). The core runs on the class set-top box behind `https://avela.stei.fun/api/`; documentation is at [avela.stei.fun/api/docs](https://avela.stei.fun/api/docs), and Swagger UI at [avela.stei.fun/api/swagger](https://avela.stei.fun/api/swagger) tries requests after Authorize with a sign-in token or a group key. The Android APK is on [GitHub Releases](https://github.com/veinsan/avela/releases/latest). App screenshots and the video follow with the submission (A-15).
 
 ## Repository Layout
 

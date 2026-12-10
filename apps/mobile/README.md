@@ -51,7 +51,7 @@ npx eas-cli@latest login                     # the owner's Expo account
 npx eas-cli@latest build -p android --profile production
 ```
 
-`eas.json` bakes both HTTPS URLs into the APK, and the app reads them at run time: until `https://avela-int.stei.fun/health` answers, every partner section says the data is unavailable, and once it answers, the same APK shows the partner data without a rebuild. Download the APK from the build page and rename it `Aplikasi_Release.apk`. It installs on Android only; an iPhone runs the app through Expo Go. On an Android phone, check that the app reaches `https://avela.stei.fun/api/health` and `https://avela-int.stei.fun/health`, run the functional table in `docs/TESTING_REPORT.md`, then attach the APK to a GitHub Release on `veinsan/avela`: the landing page's APK button opens the latest release.
+`eas.json` bakes both HTTPS URLs into the APK, and the app reads them at run time: until `https://avela-int.stei.fun/health` answers, every partner section says the data is unavailable, and once it answers, the same APK shows the partner data without a rebuild. Download the APK from the build page and name it after the release tag, `avela-v<version>.apk` (for example `avela-v0.2.0.apk`, D-47). It installs on Android only; an iPhone runs the app through Expo Go. On an Android phone, check that the app reaches `https://avela.stei.fun/api/health` and `https://avela-int.stei.fun/health`, run the functional table in `docs/TESTING_REPORT.md`, then attach the APK to a GitHub Release on `veinsan/avela`: the landing page's APK button opens the latest release.
 
 ## Structure
 
