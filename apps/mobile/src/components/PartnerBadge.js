@@ -8,6 +8,7 @@ import { rounded, spacing, useTheme } from '../theme';
 // stored or missing; a labelled sample stays neutral. None of these colors says anything about smoke or waste.
 export function partnerStatus(envelope, loading) {
   if (loading) return { label: 'Memuat', icon: Loader, color: 'textMuted' };
+  if (envelope && envelope.covered === false) return { label: 'Hanya Bandung', icon: Link2, color: 'textMuted' };
   if (!envelope || envelope.freshness === 'unavailable' || !envelope.data) {
     return { label: 'Tidak tersedia', icon: CircleAlert, color: 'warning' };
   }

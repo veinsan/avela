@@ -119,7 +119,9 @@ export function RecipeSection({ recipes }) {
 }
 
 
-export default function GuidanceScreen({ navigation }) {
+export default function GuidanceScreen({ navigation, route }) {
+  // Beranda links open the section they name at the top (recipes, dropoff), not the start of the guidance list.
+  const focus = route && route.params ? route.params.focus : null;
   const guidance = useLoad(() => getGuidance(), []);
   const { area } = useArea();
   const recipes = useLoad(() => getHomeRecipes(), []);
@@ -140,6 +142,11 @@ export default function GuidanceScreen({ navigation }) {
       <PageHeader title="Panduan perlindungan"
         body="Ringkasan dari publikasi Kementerian Kesehatan. Bukan diagnosis atau nasihat petugas." />
 
+      {focus === 'recipes' ? <RecipeSection recipes={recipes} /> : null}
+      {focus === 'dropoff' ? (
+        <DropoffSection area={area} waste={waste} onPickArea={() => navigation.navigate('PilihWilayah')} />
+      ) : null}
+
       {guidance.loading ? <LoadingView /> : null}
       {guidance.error ? <ErrorView message={guidance.error.message} onRetry={guidance.reload} /> : null}
       {(guidance.data ? guidance.data.items : []).map((item) => (
@@ -159,13 +166,13 @@ export default function GuidanceScreen({ navigation }) {
             </AppText>
           </View>
         </Section>
-        {item.id === BURN_ITEM_ID ? (
+        {item.id === BURN_ITEM_ID && focus !== 'dropoff' ? (
           <DropoffSection area={area} waste={waste} onPickArea={() => navigation.navigate('PilihWilayah')} />
         ) : null}
         </Fragment>
       ))}
 
-      <RecipeSection recipes={recipes} />
+      {focus !== 'recipes' ? <RecipeSection recipes={recipes} /> : null}
 
       {area ? (
         <Section title="Tempat menunggu di dalam ruangan"
