@@ -16,7 +16,7 @@
 | C-08 | `ApiService.js` calls the own microservice and the peer APIs, directly or through the integration service | 22 | A-05, A-10 | Source file; unit tests |
 | C-09 | Loading, error, empty, and peer-outage states; the app does not crash | 22 | A-12 | Failure demonstrations in the test table and video |
 | C-10 | Testing report: Jest unit tests and a functional test table that includes API integration tests | 22 | A-28 | Testing report PDF |
-| C-11 | `Aplikasi_Release.apk` built with EAS, themed icon and splash, HTTPS API URLs | 22 | A-14 | APK file in the app repository |
+| C-11 | `Aplikasi_Release.apk` built with EAS, themed icon and splash, HTTPS API URLs. Avela publishes it as `avela-v<version>.apk` (D-47) | 22 | A-14 | APK on the GitHub Release of the app repository |
 | C-12 | Backend repository with a README (architecture, endpoint list, how to get access, example requests); integration service with README.txt. The deck names README.pdf; Avela keeps the README in Markdown (D-45) | 20-21, 26 | A-18, A-15 | `services/core/README.md`, `services/integration/README.txt` |
 | C-13 | YouTube video with both members presenting: the services, the integration, and a response to the two chosen groups' designs | 21, 26 | A-15 | Video link |
 | C-14 | All final links in Edunex; URLs still live when graded | 26 | A-15, A-29 | Submission confirmation; health-check log |

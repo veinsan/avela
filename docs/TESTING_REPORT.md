@@ -10,6 +10,7 @@
 | Core and integration service | Python 3.13.17 (local), FastAPI 0.162.4, pytest 9.2.0 |
 | Mobile | Node.js 26.13.0, Expo SDK 58, React Native 0.88.1, Jest 30.5.2 with `jest-expo` 58.0.15, Testing Library 14.1.0 |
 | Deployed services | Core v0.2 on the STB at `https://avela.stei.fun/api`; integration service on the laptop, calling Veriqu and FlowGanic live |
+| Release build | `avela-v0.2.0.apk` from the GitHub Release `v0.2.0` (EAS build `336ac140`, version 0.2.0, versionCode 1) |
 | Data | Fictional accounts from `app.seed`; temporary SQLite databases for the automated suites |
 
 ## Automated Tests
@@ -51,6 +52,7 @@
 | 9 Dec | Script against `https://avela.stei.fun/api` with demo sign-in: resident to staff flow, access rules, and the 401, 403, 404, 409, and 422 answers | 44 of 44 checks passed; its test report was closed afterwards |
 | 9 Dec | Expo web walkthrough on the laptop against a local core and the live partners: Bandung, Beranda with PM2.5 and FlowGanic, Panduan with Veriqu cafes and recipes, `warga1` report, `petugas3` claim, response, result, update badge; then the integration service stopped | Every flow worked; partner sections said unavailable without a crash; the bugs below were found and fixed |
 | 10 Dec | One live round of the partner adapters; log lines in `services/integration/README.txt` | Veriqu cafes and recipes and the FlowGanic recap came back fresh; Pekanbaru made no call; with FlowGanic unreachable the last good answer came back as stale |
+| 10 Dec | Release APK `avela-v0.2.0.apk` (EAS build `336ac140`) checked without a device | Archive intact; universal (four ABIs); signed with APK Signature Scheme v2; `https://avela.stei.fun` and `https://avela-int.stei.fun` inside the Hermes bundle and no temporary tunnel URL; the public download from GitHub Releases has the same SHA-256. Runs on a device are still pending (rows below) |
 | 10 Dec | HTTPS from the laptop | `/api/health`, `/api/docs`, `/api/swagger`, `/api/openapi.json` answer 200; `/api/v1/areas` without a key or token answers 401 |
 
 ## Functional Test Table
