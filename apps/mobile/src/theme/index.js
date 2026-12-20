@@ -1,4 +1,4 @@
-// Mirrors the frontmatter of docs/DESIGN.md (D-09). Change a token there first, then here, in the same change.
+// Design tokens for the light "udara terang" theme (D-37). Every screen reads colors, type, and spacing from here.
 // One light scheme, "udara terang" (D-37, replaces the dark D-36 palette): white paper carries the screen, slate ink
 // the text, and the sun yellow appears only on the one primary button per screen. The app does not follow the
 // system light/dark setting.
