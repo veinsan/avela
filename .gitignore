@@ -1,14 +1,21 @@
+# Python
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Local data and secrets
 *.db
 *.db-shm
 *.db-wal
 .env
-*.log
+
 # Release APKs go to GitHub Releases, never into the repository.
 *.apk
-# Assignment deck embeds shared course credentials; never commit it.
+
+# Course files with shared credentials or student data stay out of the public repository.
 /*Tugas-Besar-TST-PWAM*.pdf
-# Grading workbook lists every student's name and NIM; keep it out of the public repository.
 /Matriks Penilaian*.xlsx
+
+# Local tool settings and personal notes
+.claude/
+HANDOFF.md
