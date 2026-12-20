@@ -11,11 +11,3 @@ __pycache__/
 
 # Release APKs go to GitHub Releases, never into the repository.
 *.apk
-
-# Course files with shared credentials or student data stay out of the public repository.
-/*Tugas-Besar-TST-PWAM*.pdf
-/Matriks Penilaian*.xlsx
-
-# Local tool settings and personal notes
-.claude/
-HANDOFF.md
