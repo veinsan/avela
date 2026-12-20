@@ -21,7 +21,7 @@ Avela memberi jalan tengah. Warga mengirim laporan lebih dulu dari rumah, petuga
 - Di Bandung, melihat kafe dan resep minuman dari Veriqu serta rekap sampah terkelola dan tempat setor sampah dari FlowGanic.
 - Kelompok lain dapat memakai API publik Avela untuk peringatan asap, sinyal kesehatan wilayah yang menyembunyikan jumlah laporan 1 sampai 4, dan panduan perlindungan, masing-masing dengan kunci API yang aksesnya dibatasi.
 
-Veriqu dan FlowGanic adalah kelompok mitra yang ditetapkan dalam [makalah DDD](docs/Makalah_DDD.pdf). Kesepakatan tertulis dengan kedua kelompok, mulai dari *endpoint*, format data, batas panggilan, sampai kontak, tercatat di [README layanan inti](services/core/README.md#partner-agreements). Bila data mitra tidak dapat diambil, aplikasi menampilkan keterangan bahwa data sedang tidak tersedia atau memberi label "Data contoh (mock)" pada data contoh.
+Veriqu dan FlowGanic adalah kelompok mitra yang ditetapkan dalam makalah DDD. Kesepakatan tertulis dengan kedua kelompok, mulai dari *endpoint*, format data, batas panggilan, sampai kontak, tercatat di [README layanan inti](services/core/README.md#partner-agreements). Bila data mitra tidak dapat diambil, aplikasi menampilkan keterangan bahwa data sedang tidak tersedia atau memberi label "Data contoh (mock)" pada data contoh.
 
 Semua akun, petugas, fasilitas, dan kasus di Avela bersifat fiktif. Avela tidak mendiagnosis penyakit dan bukan layanan klinis.
 
@@ -35,7 +35,6 @@ Dari kiri ke kanan tampak layar Masuk, Beranda, Detail Laporan, dan Antrean petu
 - [APK Android v0.2.1](https://github.com/veinsan/avela/releases/tag/v0.2.1)
 - [Video demonstrasi](https://youtu.be/-wWSj9nfJY4)
 - [Dokumentasi API](https://avela.stei.fun/api/docs) dan [Swagger UI](https://avela.stei.fun/api/swagger)
-- [Laporan akhir](docs/Laporan_Akhir_K01_Avela.pdf)
 
 ## Tech Stack and Rationale
 
@@ -54,7 +53,6 @@ Dari kiri ke kanan tampak layar Masuk, Beranda, Detail Laporan, dan Antrean petu
 | `apps/mobile` | React Native app for residents and staff ([README](apps/mobile/README.md)) |
 | `apps/web/docs` | Static landing page hosted on Vercel ([README](apps/web/docs/README.md)) |
 | `infra/stb` | Docker Compose, Nginx gateway, Cloudflare Tunnel, and the daily database backup |
-| `docs` | DDD paper and final report in PDF |
 | `screenshots` | App screenshots used in this README |
 
 ## Installation and Setup
